@@ -195,6 +195,17 @@
       return out;
     }
 
+    // Persoane de contact: adresa de e-mail (obligatorie) și, dacă se dorește, numele și funcția. Rândurile goale dispar.
+    function contactList(v, label) {
+      return objList(v, label, 6, c => {
+        const e = str(c && c.e, 'Adresa de e-mail', { max: 120 });
+        const n = str(c && c.n, 'Numele și funcția', { max: 120 });
+        if (!e && !n) return null;
+        if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(e)) throw bad(`Adresa de e-mail din „${label}” trebuie să fie de forma nume@exemplu.md.`);
+        return n ? { e, n } : { e };
+      });
+    }
+
     function uploadPath(p, kind, label) {
       p = String(p || '');
       if (!UP_RE[kind].test(p) || p.includes('..')) throw bad(`Fișierul din „${label}” este invalid.`);
@@ -376,13 +387,7 @@
             return bb || t ? { b: bb, t } : null;
           }),
           // Persoanele de contact ale programului: adresa de e-mail (obligatorie) și, dacă se dorește, numele și funcția.
-          contacts: objList(b.contacts, 'Contacte', 6, c => {
-            const e = str(c && c.e, 'Adresa de e-mail', { max: 120 });
-            const n = str(c && c.n, 'Numele și funcția', { max: 120 });
-            if (!e && !n) return null;
-            if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(e)) throw bad('Adresa de e-mail din contactele programului trebuie să fie de forma nume@exemplu.md.');
-            return n ? { e, n } : { e };
-          })
+          contacts: contactList(b.contacts, 'Contactele programului')
         }, trans(b, TR.programs), ex);
       }
     };
@@ -473,7 +478,9 @@
           ampTitle: str(co.ampTitle, 'Platforma AMP, titlul cardului', { max: 200 }),
           ampText: str(co.ampText, 'Platforma AMP, descrierea', { max: 1200 }),
           ampUrl: url(co.ampUrl, 'Platforma AMP, adresa'),
-          ampChips: strList(co.ampChips, 'Platforma AMP, etichetele', { max: 10, item: 60 })
+          ampChips: strList(co.ampChips, 'Platforma AMP, etichetele', { max: 10, item: 60 }),
+          ampContacts: contactList(co.ampContacts, 'Platforma AMP, contactele'),
+          acordContacts: contactList(co.acordContacts, 'Acordul cu România, contactele')
         },
         contact: {
           address: str(c.address, 'Adresa', { max: 300 }),

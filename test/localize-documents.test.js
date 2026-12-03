@@ -234,3 +234,30 @@ test('contactele programelor: se completează la cei care au deja programe salva
   const again = overlay.apply(r.content, seed, upgrades);
   assert.equal(again.changed.size, 0);
 });
+
+test('contactele din „Cooperare externă” (AMP, Acordul cu România): se completează la cei cu setări salvate, fără să se piardă ce a scris omul', () => {
+  const overlay = require('../web/assets/js/content-overlay.js');
+  const seed = Object.fromEntries(overlay.NAMES.map(n => [n, readJson(path.join(ROOT, 'seed', 'content', `${n}.json`))]));
+  const upgrades = readJson(path.join(ROOT, 'seed', 'upgrades.json'));
+  assert.deepEqual(seed.settings.coop.ampContacts.map(c => c.e), ['dpi@gov.md', 'igor.nistor@gov.md']);
+  assert.deepEqual(seed.settings.coop.acordContacts.map(c => c.e), ['dpi@gov.md', 'irina.coialnic@gov.md']);
+  assert.ok(upgrades.some(u => u.rev === 12 && u.fillEmpty && u.fillEmpty.settings.includes('coop.ampContacts')));
+
+  const base = JSON.parse(JSON.stringify(seed));
+  base.settings.seedRev = 11;
+  delete base.settings.coop.ampContacts;
+  delete base.settings.coop.acordContacts;
+  base.settings.coop.ampTitle = 'Titlu scris de administrator';
+  const r = overlay.apply(base, seed, upgrades);
+  assert.deepEqual(r.content.settings.coop.ampContacts, seed.settings.coop.ampContacts);
+  assert.deepEqual(r.content.settings.coop.acordContacts, seed.settings.coop.acordContacts);
+  assert.equal(r.content.settings.coop.ampTitle, 'Titlu scris de administrator');
+  assert.equal(r.content.settings.seedRev, seed.settings.seedRev);
+
+  // contactele scrise de om (sau golite) nu se mai schimbă la actualizarea următoare
+  const mine = JSON.parse(JSON.stringify(r.content));
+  mine.settings.coop.ampContacts = [{ e: 'altcineva@exemplu.md' }];
+  mine.settings.seedRev = 11;
+  const again = overlay.apply(mine, seed, upgrades);
+  assert.deepEqual(again.content.settings.coop.ampContacts, [{ e: 'altcineva@exemplu.md' }]);
+});

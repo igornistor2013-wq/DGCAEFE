@@ -237,5 +237,15 @@
         "contacts"
       ]
     }
+  },
+  {
+    "rev": 12,
+    "note": "Cooperare externă: contactele Platformei AMP și ale Acordului cu Guvernul României, afișate pe cardurile lor și editabile din administrare („Setări → Cooperare”).",
+    "fillEmpty": {
+      "settings": [
+        "coop.ampContacts",
+        "coop.acordContacts"
+      ]
+    }
   }
 ]

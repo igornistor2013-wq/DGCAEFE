@@ -211,10 +211,20 @@
           { name: 'coop.acordTitle', label: 'Acordul cu România: titlul cardului', type: 'text', max: 160, w: 'twothirds' },
           { name: 'coop.acordAmount', label: 'Acordul cu România: suma', type: 'text', max: 60, w: 'third', placeholder: '100 mil. EUR' },
           { name: 'coop.acordIntro', label: 'Acordul cu România: descrierea', type: 'textarea', max: 800, rows: 3 },
+          {
+            name: 'coop.acordContacts', label: 'Acordul cu România: contactele', type: 'repeater', max: 6, addLabel: 'Adaugă contact', emptyText: 'Niciun contact adăugat.',
+            hint: 'Se afișează pe cardul acordului. Numele și funcția sunt opționale.',
+            sub: [{ name: 'e', label: 'Adresa de e-mail', w: 'half', max: 120, placeholder: 'nume@gov.md' }, { name: 'n', label: 'Numele și funcția', w: 'half', max: 120 }]
+          },
           { name: 'coop.ampTitle', label: 'Platforma AMP: titlul cardului', type: 'text', max: 200 },
           { name: 'coop.ampText', label: 'Platforma AMP: descrierea', type: 'textarea', max: 1200, rows: 4 },
           { name: 'coop.ampUrl', label: 'Platforma AMP: adresa site-ului', type: 'url', max: 1000, placeholder: 'https://amp.gov.md/portal/' },
           { name: 'coop.ampChips', label: 'Platforma AMP: etichetele cardului', type: 'lines', rows: 6, hint: 'Câte o etichetă pe rând (informațiile pe care le centralizează platforma). Maximum 10.' },
+          {
+            name: 'coop.ampContacts', label: 'Platforma AMP: contactele', type: 'repeater', max: 6, addLabel: 'Adaugă contact', emptyText: 'Niciun contact adăugat.',
+            hint: 'Se afișează pe cardul platformei. Numele și funcția sunt opționale.',
+            sub: [{ name: 'e', label: 'Adresa de e-mail', w: 'half', max: 120, placeholder: 'nume@gov.md' }, { name: 'n', label: 'Numele și funcția', w: 'half', max: 120 }]
+          },
           { type: 'heading', label: 'Contacte' },
           { name: 'contact.address', label: 'Adresa', type: 'textarea', rows: 2, max: 300 },
           { name: 'contact.phones', label: 'Telefoane', type: 'lines', rows: 8, w: 'half', hint: 'Câte un număr pe rând.' },

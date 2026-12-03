@@ -15,7 +15,8 @@
            "drop": [ "<câmp care nu mai există>", … ],                      //   câmpurile acestea se șterg (o înregistrare care nu le mai are nu se atinge)
            "replace": [ "<câmp>", … ],                                      //   aceste câmpuri se iau din înregistrarea din seed cu același id
            "fill": [ "<câmp nou>", … ] } },                                 //   aceste câmpuri se completează din seed dacă lipsesc
-         "fillEmpty": { "legal": [ "url" ] } } ]                            // câmpurile acestea, dacă sunt goale la înregistrarea salvată, se iau din seed
+         "fillEmpty": { "legal": [ "url" ],                                 // câmpurile acestea, dacă sunt goale la înregistrarea salvată, se iau din seed
+                        "settings": [ "coop.ampContacts" ] } } ]            // la setări, cheia poate avea puncte („coop.ampContacts”)
    Un text modificat de om nu se atinge niciodată. Cheile de texte care lipsesc cu totul se completează din seed. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -121,6 +122,17 @@
         const empty = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
         for (const u of todo) {
           for (const [name, fields] of Object.entries(u.fillEmpty || {})) {
+            if (name === 'settings' && Array.isArray(fields)) {
+              for (const k of fields) {
+                const path = String(k).split('.');
+                const last = path.pop();
+                const walk = o => path.reduce((a, p) => (isObj(a) ? a[p] : undefined), o);
+                const want = walk(sd);
+                const here = walk(s);
+                if (isObj(want) && isObj(here) && empty(here[last]) && !empty(want[last])) here[last] = clone(want[last]);
+              }
+              continue;
+            }
             if (!COLLECTIONS.includes(name) || !Array.isArray(fields) || !Array.isArray(content[name])) continue;
             const seeds = Array.isArray(seed[name]) ? seed[name] : [];
             for (const rec of content[name]) {

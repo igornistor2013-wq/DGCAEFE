@@ -298,6 +298,19 @@ test('textele paginii: validare și salvare', async () => {
   assert.equal(badMap.status, 400);
   const badMail = await call('PUT', '/api/admin/settings', { ...cur, contact: { ...cur.contact, emails: [{ addr: 'nu-e-email', note: '' }] } });
   assert.equal(badMail.status, 400);
+  // contactele cardurilor din „Cooperare externă” (Platforma AMP, Acordul cu România)
+  assert.deepEqual(cur.coop.ampContacts, [{ e: 'dpi@gov.md' }, { e: 'igor.nistor@gov.md' }]);
+  assert.deepEqual(cur.coop.acordContacts, [{ e: 'dpi@gov.md' }, { e: 'irina.coialnic@gov.md' }]);
+  for (const key of ['ampContacts', 'acordContacts']) {
+    assert.equal((await call('PUT', '/api/admin/settings', { ...cur, coop: { ...cur.coop, [key]: [{ e: 'nu-e-email' }] } })).status, 400, key);
+    assert.equal((await call('PUT', '/api/admin/settings', { ...cur, coop: { ...cur.coop, [key]: [{ e: '', n: 'Doar numele' }] } })).status, 400, key);
+  }
+  const mails = await call('PUT', '/api/admin/settings', { ...cur, coop: { ...cur.coop, ampContacts: [{ e: ' dpi@gov.md ', n: 'Direcția' }, { e: '', n: '' }], acordContacts: [] } });
+  assert.equal(mails.status, 200);
+  assert.deepEqual(mails.data.coop.ampContacts, [{ e: 'dpi@gov.md', n: 'Direcția' }]);
+  assert.deepEqual(mails.data.coop.acordContacts, []);
+  assert.deepEqual((await call('GET', '/api/public', undefined, { anonymous: true })).data.settings.coop.ampContacts, [{ e: 'dpi@gov.md', n: 'Direcția' }], 'contactele sunt publice');
+  await call('PUT', '/api/admin/settings', { ...cur });
   const ok = await call('PUT', '/api/admin/settings', { ...cur, heroLead: 'Text nou de prezentare.' });
   assert.equal(ok.status, 200);
   const pub = (await call('GET', '/api/public', undefined, { anonymous: true })).data;

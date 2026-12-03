@@ -541,20 +541,22 @@
     $('#acordBox').innerHTML = '<div class="card-head"><h3 class="card-h" id="h-acord">' + (co.acordTitle ? esc(co.acordTitle) : 'Acordul cu Guvernul României') + '</h3>' +
       (co.acordAmount === '' ? '' : '<span class="amount">' + esc(co.acordAmount || '100 mil. EUR') + '</span>') + '</div>' +
       '<p class="panel-intro">' + (co.acordIntro ? esc(co.acordIntro) : 'Program de asistență tehnică și financiară, în baza unui ajutor financiar nerambursabil acordat de România Republicii Moldova. Documentele sunt ordonate după etapele de implementare.') + '</p>' +
+      contactList(co.acordContacts, 'ac-contact') +
       (docsOf('acord-ro').length ? '<ol class="steps" id="stepList"></ol><div class="more-row" id="stepMoreBox" hidden></div>' : '<p class="empty">Nu există documente publicate.</p>');
     renderSteps();
 
     // cardul Platformei AMP: textul, butonul și informațiile centralizate de platformă (se editează în administrare, la „Cooperare”)
     var amp = $('#ampCard');
-    if (amp && (co.ampTitle || co.ampText || co.ampUrl || (co.ampChips || []).length)) {
+    if (amp && (co.ampTitle || co.ampText || co.ampUrl || (co.ampChips || []).length || (co.ampContacts || []).length)) {
       var url = safe(co.ampUrl);
       var chips = (co.ampChips || []).filter(Boolean);
       amp.hidden = false;
-      if (url) amp.setAttribute('href', url);
+      // titlul este legătura care acoperă tot cardul; adresele de e-mail rămân deasupra ei (nu se pun legături în interiorul altei legături)
       amp.innerHTML = '<span class="amp-logo"><img class="plat-logo" src="assets/img/amp-logo.png" alt="" width="61" height="60"></span>' +
-        '<span class="amp-main"><span class="amp-t">' + esc(co.ampTitle || '') + '</span>' +
+        '<div class="amp-main">' + (url ? '<a class="amp-t" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(co.ampTitle || url) + '</a>' : '<span class="amp-t">' + esc(co.ampTitle || '') + '</span>') +
         (co.ampText ? '<span class="amp-desc">' + esc(co.ampText) + '</span>' : '') +
-        (chips.length ? '<span class="amp-chips" aria-label="Informațiile centralizate de platformă">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</span>' : '') + '</span>' +
+        (chips.length ? '<span class="amp-chips" aria-label="Informațiile centralizate de platformă">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</span>' : '') +
+        contactList(co.ampContacts, 'amp-contact') + '</div>' +
         '<span class="amp-go" aria-hidden="true">' + ico('ext') + '</span>';
     } else if (amp) amp.hidden = true;
   }
@@ -567,13 +569,18 @@
   var LEVEL_ICON = { cross: 'compare', trans: 'globe', inter: 'hub' };
   var progLevel = 'cross';
 
-  // Persoanele de contact ale programului: adrese de e-mail (cu numele, dacă este completat).
-  function progContacts(p) {
-    var list = (p.contacts || []).filter(function (c) { return c && c.e; });
+  // Persoane de contact: adrese de e-mail (cu numele, dacă este completat); `cls` este clasa locului unde apare lista.
+  function contactList(list, cls) {
+    list = (list || []).filter(function (c) { return c && c.e; });
     if (!list.length) return '';
-    return '<div class="pc-contact"><p class="pc-ct">' + T('Contact') + '</p><ul>' + list.map(function (c) {
+    return '<div class="contact-list ' + cls + '"><p class="cl-t">' + T('Contact') + '</p><ul>' + list.map(function (c) {
       return '<li>' + (c.n ? '<span>' + esc(c.n) + '</span> ' : '') + '<a href="mailto:' + esc(c.e) + '">' + esc(c.e) + '</a></li>';
     }).join('') + '</ul></div>';
+  }
+
+  // Persoanele de contact ale programului.
+  function progContacts(p) {
+    return contactList(p.contacts, 'pc-contact');
   }
 
   function progCard(p) {
