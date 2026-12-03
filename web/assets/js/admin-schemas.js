@@ -374,6 +374,14 @@
             const bb = str(f && f.b, 'Cifră', { max: 40 });
             const t = str(f && f.t, 'Explicație', { max: 200 });
             return bb || t ? { b: bb, t } : null;
+          }),
+          // Persoanele de contact ale programului: adresa de e-mail (obligatorie) și, dacă se dorește, numele și funcția.
+          contacts: objList(b.contacts, 'Contacte', 6, c => {
+            const e = str(c && c.e, 'Adresa de e-mail', { max: 120 });
+            const n = str(c && c.n, 'Numele și funcția', { max: 120 });
+            if (!e && !n) return null;
+            if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(e)) throw bad('Adresa de e-mail din contactele programului trebuie să fie de forma nume@exemplu.md.');
+            return n ? { e, n } : { e };
           })
         }, trans(b, TR.programs), ex);
       }

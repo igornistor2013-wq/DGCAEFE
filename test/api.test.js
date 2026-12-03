@@ -278,6 +278,18 @@ test('evenimente, acte și programe', async () => {
   assert.equal(edited.status, 200);
   assert.deepEqual(edited.data.facts, [{ b: '36', t: 'de țări' }]);
   assert.equal(edited.data.order, prog.order, 'ordinea nu poate fi schimbată');
+
+  // contactele programului: adresa de e-mail este obligatorie, numele și funcția sunt opționale, rândurile goale dispar
+  assert.deepEqual(prog.contacts, [{ e: 'dfe@gov.md' }, { e: 'inga.stratila@gov.md' }], 'contactele din conținutul de pornire');
+  const withContacts = await call('PUT', `/api/admin/programs/${prog.id}`, { ...prog, contacts: [{ e: ' dfe@gov.md ', n: 'Direcția' }, { e: '', n: '' }, { e: 'alt.nume@gov.md' }] });
+  assert.equal(withContacts.status, 200);
+  assert.deepEqual(withContacts.data.contacts, [{ e: 'dfe@gov.md', n: 'Direcția' }, { e: 'alt.nume@gov.md' }]);
+  assert.deepEqual((await call('GET', '/api/public', undefined, { anonymous: true })).data.programs.find(p => p.id === 'ie').contacts, withContacts.data.contacts, 'contactele sunt publice');
+  for (const bad of [[{ e: 'nu-e-email' }], [{ e: '', n: 'Doar numele' }], [{ e: 'a@b.md<script>' }], Array.from({ length: 7 }, (_, i) => ({ e: `p${i}@gov.md` }))]) {
+    assert.equal((await call('PUT', `/api/admin/programs/${prog.id}`, { ...prog, contacts: bad })).status, 400, JSON.stringify(bad).slice(0, 40));
+  }
+  assert.deepEqual((await call('PUT', `/api/admin/programs/${prog.id}`, { ...prog, contacts: undefined })).data.contacts, [], 'fără contacte trimise, lista rămâne goală');
+  await call('PUT', `/api/admin/programs/${prog.id}`, { ...prog });
 });
 
 test('textele paginii: validare și salvare', async () => {

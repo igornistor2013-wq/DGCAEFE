@@ -118,7 +118,7 @@
           }
         }
         // 5. câmpurile goale ale înregistrărilor salvate se completează din seed (de exemplu linkul unui act, adăugat ulterior în conținutul de pornire)
-        const empty = v => v === undefined || v === null || v === '';
+        const empty = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
         for (const u of todo) {
           for (const [name, fields] of Object.entries(u.fillEmpty || {})) {
             if (!COLLECTIONS.includes(name) || !Array.isArray(fields) || !Array.isArray(content[name])) continue;

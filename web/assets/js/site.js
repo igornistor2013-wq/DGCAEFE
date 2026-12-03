@@ -567,6 +567,15 @@
   var LEVEL_ICON = { cross: 'compare', trans: 'globe', inter: 'hub' };
   var progLevel = 'cross';
 
+  // Persoanele de contact ale programului: adrese de e-mail (cu numele, dacă este completat).
+  function progContacts(p) {
+    var list = (p.contacts || []).filter(function (c) { return c && c.e; });
+    if (!list.length) return '';
+    return '<div class="pc-contact"><p class="pc-ct">' + T('Contact') + '</p><ul>' + list.map(function (c) {
+      return '<li>' + (c.n ? '<span>' + esc(c.n) + '</span> ' : '') + '<a href="mailto:' + esc(c.e) + '">' + esc(c.e) + '</a></li>';
+    }).join('') + '</ul></div>';
+  }
+
   function progCard(p) {
     var n = progDocs(p).length;
     var money = (p.facts || []).filter(function (f) { return /€|eur|mil/i.test(f.b || ''); })[0];
@@ -575,6 +584,7 @@
       '<h3 class="pc-name" tabindex="-1">' + (p.site ? '<a class="pc-link" href="' + esc(p.site) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' : esc(p.name)) + '</h3>' +
       (p.desc ? '<p class="prog-desc">' + esc(p.desc) + '</p>' : '') +
       (p.facts || []).map(function (f) { return '<div class="fact"><b>' + esc(f.b) + '</b> ' + esc(f.t) + '</div>'; }).join('') +
+      progContacts(p) +
       '<div class="pc-foot"><span class="pc-strand">' + ico('flag') + '<span>' + esc(p.strand || '') + '</span></span>' +
       (n ? '<button type="button" class="pc-docs" data-prog-docs="' + esc(p.id) + '">' + T('Documente (%1)', n) + '</button>' : '') +
       (p.site ? '<span class="pc-more" aria-hidden="true">' + T('Detalii') + ' →</span>' : '') + editLink('programs', p.id) + '</div></article>';

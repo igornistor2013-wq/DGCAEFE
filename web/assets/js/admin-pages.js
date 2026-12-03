@@ -275,6 +275,11 @@
         {
           name: 'facts', label: 'Cifre-cheie', type: 'repeater', max: 6, addLabel: 'Adaugă cifră', emptyText: 'Nicio cifră adăugată.',
           sub: [{ name: 'b', label: 'Valoarea', w: 'third', max: 40, placeholder: '750.000 EUR' }, { name: 't', label: 'Explicație', w: 'twothirds', max: 200 }]
+        },
+        {
+          name: 'contacts', label: 'Contacte', type: 'repeater', max: 6, addLabel: 'Adaugă contact', emptyText: 'Niciun contact adăugat.',
+          hint: 'Se afișează pe cardul programului. Numele și funcția sunt opționale.',
+          sub: [{ name: 'e', label: 'Adresa de e-mail', w: 'half', max: 120, placeholder: 'nume@gov.md' }, { name: 'n', label: 'Numele și funcția', w: 'half', max: 120 }]
         }
       ]
     }

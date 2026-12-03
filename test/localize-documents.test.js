@@ -208,8 +208,29 @@ test('conținutul livrat: programul ESPON și buletinele noi apar și fără sal
   assert.equal(newDocs.length, 5);
   for (const id of newDocs) assert.ok(r.content.documents.some(d => d.id === id), id);
   assert.equal(r.content.documents[0].title, 'Titlu schimbat de administrator');
-  assert.equal(r.content.settings.seedRev, 10);
+  assert.equal(r.content.settings.seedRev, seed.settings.seedRev);
   const added = r.content.documents.filter(d => newDocs.includes(d.id));
   assert.ok(added.every(d => d.section === 'program' && d.group === 'buletin' && d.url.startsWith('https://gov.md/sites/default/files/') && !d.file));
   assert.deepEqual(added.map(d => d.program).sort(), ['romd', 'romd', 'romd', 'urbact', 'urbact']);
+});
+
+test('contactele programelor: se completează la cei care au deja programe salvate, fără să se piardă ce a scris omul', () => {
+  const overlay = require('../web/assets/js/content-overlay.js');
+  const seed = Object.fromEntries(overlay.NAMES.map(n => [n, readJson(path.join(ROOT, 'seed', 'content', `${n}.json`))]));
+  const upgrades = readJson(path.join(ROOT, 'seed', 'upgrades.json'));
+  for (const p of seed.programs) assert.ok(p.contacts.length >= 2 && p.contacts.every(c => /^[^\s@]+@gov\.md$/.test(c.e)), p.id);
+  assert.deepEqual(seed.programs.find(p => p.id === 'espon').contacts.map(c => c.e), ['dfe@gov.md', 'alina.ciobanu@gov.md', 'alexandru.corceac@gov.md']);
+  const stored = JSON.parse(JSON.stringify(seed));
+  stored.settings.seedRev = 10;
+  for (const p of stored.programs) delete p.contacts;
+  stored.programs[1].contacts = [{ e: 'altcineva@exemplu.md', n: 'Persoana mea' }];
+  stored.programs[2].contacts = []; // salvat din administrare, fără contacte: se completează o singură dată
+  const r = overlay.apply(stored, seed, upgrades);
+  assert.deepEqual(r.content.programs[0].contacts, seed.programs[0].contacts);
+  assert.deepEqual(r.content.programs[1].contacts, [{ e: 'altcineva@exemplu.md', n: 'Persoana mea' }], 'ce a scris omul rămâne');
+  assert.deepEqual(r.content.programs[2].contacts, seed.programs[2].contacts);
+  assert.ok(r.changed.has('programs'));
+  // aceeași versiune: nu se mai atinge nimic
+  const again = overlay.apply(r.content, seed, upgrades);
+  assert.equal(again.changed.size, 0);
 });

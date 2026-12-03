@@ -38,6 +38,10 @@ test('programele de cooperare: file pe niveluri (transfrontalier, transnațional
   assert.match(site, /role="tab"[^;]*data-level/, 'file cu ARIA');
   assert.match(site, /data-prog-docs/, 'fișa duce la documentele programului');
   assert.match(site, /function showProgramDocs\(/);
+  assert.match(site, /function progContacts\(/, 'persoanele de contact ale programului');
+  assert.match(site, /progContacts\(p\) \+\s*'<div class="pc-foot">/, 'contactele sunt între cifre și subsolul fișei');
+  assert.match(site, /'<a href="mailto:' \+ esc\(c\.e\)/, 'adresele sunt legături mailto');
+  assert.match(css, /\.pc-contact a\{position:relative;z-index:1/, 'legăturile de e-mail rămân deasupra legăturii care acoperă fișa');
   assert.match(site, /progLevel = levelOf\(pr\)/, 'legăturile directe către un program deschid fila lui');
   assert.match(css, /\.seg\{[^}]*background:#fff[^}]*border-radius:999px/, 'filele sunt un grup de pastile albe');
   assert.match(css, /\.prog-grid\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,21\.25rem\)/);

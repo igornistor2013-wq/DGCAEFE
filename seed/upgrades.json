@@ -228,5 +228,14 @@
         "53b6458673ed"
       ]
     }
+  },
+  {
+    "rev": 11,
+    "note": "Programe de cooperare: contactele responsabililor fiecărui program (adrese de e-mail), afișate pe cardul programului și editabile din administrare.",
+    "fillEmpty": {
+      "programs": [
+        "contacts"
+      ]
+    }
   }
 ]

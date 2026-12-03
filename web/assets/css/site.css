@@ -517,6 +517,13 @@ a.law-a:hover{background:var(--row);color:var(--ink);text-decoration:none}
 .prog-desc{margin:0;font-size:.9375rem;line-height:1.6;color:var(--ink2)}
 .fact{font-size:.8125rem;color:var(--ink2);background:var(--paper);border-radius:.75rem;padding:.55rem .75rem;line-height:1.45}
 .fact b{font-weight:600}
+.pc-contact{margin-top:auto;font-size:.875rem;line-height:1.5}
+.pc-ct{margin:0 0 .25rem;font-size:.75rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.pc-contact ul{margin:0;padding:0;list-style:none}
+.pc-contact li{overflow-wrap:anywhere;color:var(--ink2)}
+.pc-contact a{position:relative;z-index:1;color:var(--blue);text-underline-offset:.18em}
+.pc-contact a:hover{color:var(--blue-h)}
+.pc-contact + .pc-foot{margin-top:0}
 .pc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:auto;padding-top:1rem;border-top:1px solid var(--line2);font-size:.875rem}
 .pc-strand{display:inline-flex;align-items:center;gap:.4rem;color:var(--ink2);margin-right:auto}
 .pc-strand .ico{width:1.125rem;height:1.125rem;stroke-width:1.75}
