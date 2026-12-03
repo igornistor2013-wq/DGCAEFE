@@ -510,7 +510,7 @@ a.law-a:hover{background:var(--row);color:var(--ink);text-decoration:none}
 .pc-money{padding:.1875rem .75rem;border-radius:999px;background:var(--paper);font-family:var(--mono);font-size:.6875rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .pc-name{font-size:1.3125rem;line-height:1.25;letter-spacing:-.025em}
 .pc-link{color:var(--ink);text-decoration:none}
-.pc-link::after{content:"";position:absolute;inset:0;border-radius:1.75rem}
+.pc-link::before{content:"";position:absolute;inset:0;border-radius:1.75rem}
 .pc-link:hover{color:var(--blue)}
 .pc-name:focus{outline:0}
 .pc-name:has(.pc-link:focus-visible){outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}

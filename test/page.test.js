@@ -38,6 +38,11 @@ test('programele de cooperare: file pe niveluri (transfrontalier, transnațional
   assert.match(site, /role="tab"[^;]*data-level/, 'file cu ARIA');
   assert.match(site, /data-prog-docs/, 'fișa duce la documentele programului');
   assert.match(site, /function showProgramDocs\(/);
+  // Legătura din titlu acoperă toată fișa (și „Detalii →”). Pentru acoperire se folosește ::before: ::after al legăturilor care se deschid în fereastră nouă
+  // (a[target="_blank"]::after, regula cu textul pentru cititoarele de ecran) o face de 1 px și butonul „Detalii” nu mai răspunde la clic.
+  assert.match(css, /\.pc-link::before\{content:"";position:absolute;inset:0;/, 'legătura acoperă toată fișa');
+  assert.doesNotMatch(css, /\.pc-link::after/, 'a[target="_blank"]::after nu trebuie suprascris de acoperire');
+  assert.match(css, /a\[target="_blank"\]::after\{[^}]*clip:rect\(0 0 0 0\)/, 'textul „se deschide într-o fereastră nouă” rămâne pentru cititoarele de ecran');
   assert.match(site, /function progContacts\(/, 'persoanele de contact ale programului');
   assert.match(site, /progContacts\(p\) \+\s*'<div class="pc-foot">/, 'contactele sunt între cifre și subsolul fișei');
   assert.match(site, /'<a href="mailto:' \+ esc\(c\.e\)/, 'adresele sunt legături mailto');
