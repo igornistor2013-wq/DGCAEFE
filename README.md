@@ -175,6 +175,8 @@ Cele două fluxuri de lucru din `.github/workflows/` pornesc singure:
 - **Teste** (`ci.yml`): rulează testele automate la fiecare trimitere de modificări de cod (nu și la cele de conținut din `storage/`).
 - **Publică pe GitHub Pages** (`pages.yml`): construiește și publică pagina, cu panoul de administrare pentru acest depozit (vezi mai jos).
 
+Un al treilea flux, **Salvează documentele de pe gov.md** (`documente-gov-md.yml`), pornește doar manual (**Actions → Salvează documentele de pe gov.md → Run workflow**). El descarcă fișierele (PDF etc.) la care documentele, noutățile, evenimentele și „Acces rapid” trimit încă la gov.md, le verifică după conținut, le salvează în `storage/uploads/docs/` și pune legăturile pe fișierele site-ului, ca documentele să rămână și dacă dispar de pe gov.md. Apoi salvează modificările în depozit și pornește publicarea paginii. Un fișier care nu se poate descărca rămâne cu legătura veche; dacă gov.md nu răspunde serverelor GitHub, fluxul se oprește cu eroare și nu schimbă nimic. În acest caz, descărcați fișierele manual, puneți-le (cu numele lor originale, de exemplu `Raport_2025.pdf`) într-un folder `documente-gov-md/` din depozit și porniți fluxul din nou. Același lucru se poate face local: `node scripts/localize-documents.js` (opțiuni: `--dry-run`, `--local <folder>`, `--data <folder>`). După rularea fluxului, în GitHub Desktop apăsați **Fetch origin** / **Pull origin**, ca să aduceți fișierele salvate pe calculator.
+
 ### 5.3 Varianta A — GitHub Pages cu administrare direct în depozit (gratuit)
 
 Pagina publicată pe GitHub Pages include panoul de administrare, la adresa `https://NUME-UTILIZATOR.github.io/NUME-DEPOZIT/admin/`. Conectarea se face cu un **jeton de acces GitHub** (în loc de utilizator și parolă). Fiecare salvare devine o modificare („commit”) în folderul `storage/` al depozitului, iar fluxul „Publică pe GitHub Pages” reconstruiește pagina în 1–2 minute. Nu este nevoie de server, de card bancar sau de plată.
@@ -411,10 +413,11 @@ web/assets/            css/, js/ (site.js, common.js, hero-news.js, cookie-conse
 seed/i18n/             dicționarele de traducere (ru, en); lib/i18n-data.js le citește, web/assets/js/i18n.js (comun serverului și browserului) le aplică
 seed/                  conținutul de pornire (copiat în DATA_DIR la prima pornire); upgrades.json descrie ce se
                        schimbă la cei care au deja conținut salvat (vezi 7.1)
-scripts/               build-static.js (versiunea statică), set-password.js (resetarea parolei), i18n-check.js (texte netraduse)
+scripts/               build-static.js (versiunea statică), set-password.js (resetarea parolei), i18n-check.js (texte netraduse),
+                       localize-documents.js (salvează pe site fișierele de pe gov.md, vezi 5.2)
 test/                  teste automate
 test-support/          simulatorul API-ului GitHub și conținutul „vechi” reconstituit pentru teste
-.github/workflows/     teste și publicare pe GitHub Pages
+.github/workflows/     teste, publicare pe GitHub Pages și salvarea documentelor de pe gov.md
 Dockerfile, docker-compose.yml, render.yaml, .env.example
 ```
 

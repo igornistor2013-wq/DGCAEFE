@@ -103,12 +103,12 @@ test('conținutul public inițial este complet', async () => {
   const r = await call('GET', '/api/public', undefined, { anonymous: true });
   assert.equal(r.status, 200);
   const d = r.data;
-  assert.equal(d.programs.length, 5);
+  assert.equal(d.programs.length, 6);
   assert.equal(d.legal.length, 16);
   assert.ok(!('investments' in d), 'lista proiectelor nu se mai trimite (pagina are doar panoul către site-ul cu proiecte)');
   assert.deepEqual(d.settings.projects, { title: 'Proiecte investiționale', label: 'Proiecte investiționale', url: 'https://proiecte.pages.dev/', pano: true });
   assert.equal(d.events.length, 6);
-  assert.equal(d.documents.length, 43);
+  assert.equal(d.documents.length, 48);
   assert.equal(d.gallery.length, 6);
   assert.equal(d.news.length, 3);
   assert.match(d.settings.orgName, /Asistență Externă/);
@@ -468,7 +468,7 @@ test('exportul static: pagina completă, fără ciorne, fără administrare, cu 
   assert.ok(names.includes(news.image.path), 'imaginea știrii este în arhivă');
   assert.ok(news.body.includes('](uploads/docs/x.pdf)'), 'legăturile din text devin relative');
   assert.ok(!JSON.stringify(data).includes('"/uploads/'), 'nicio cale absolută către /uploads/');
-  assert.equal(data.programs.length, 5);
+  assert.equal(data.programs.length, 6);
   assert.ok(!('investments' in data), 'lista proiectelor nu se exportă în versiunea statică');
   assert.ok(!JSON.stringify(data).includes('Proiect ascuns la export'));
   assert.ok(!('seedRev' in data.settings), 'evidența internă nu se exportă');
@@ -556,7 +556,7 @@ test('date salvate de versiunea anterioară: la pornire se adaugă conținutul n
     assert.ok(!fs.existsSync(path.join(dir, 'content', 'investments.json')));
 
     const r = start();
-    assert.deepEqual([r.legal, r.investments, r.news, r.documents], [16, 19, 3, 43]);
+    assert.deepEqual([r.legal, r.investments, r.news, r.documents], [16, 19, 3, 48]);
     assert.equal(r.settings.heroLead, mine.heroLead);
     assert.equal(r.settings.footerNote, mine.footerNote);
     assert.deepEqual(r.settings.contact.phones, ['022 111 222']);

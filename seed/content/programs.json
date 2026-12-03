@@ -77,5 +77,18 @@
     ],
     "createdAt": "2026-10-19T10:15:40.006Z",
     "updatedAt": "2026-10-19T10:15:40.006Z"
+  },
+  {
+    "id": "espon",
+    "order": 6,
+    "level": "inter",
+    "strand": "Interreg VI-C",
+    "name": "ESPON 2030",
+    "short": "ESPON",
+    "site": "https://www.espon.eu/",
+    "desc": "Program european de cercetare aplicată și analiză teritorială. Produce date, indicatori, hărți și studii despre dezvoltarea teritorială, pe care autoritățile publice le pot folosi la fundamentarea politicilor.",
+    "facts": [],
+    "createdAt": "2026-12-03T08:00:00.000Z",
+    "updatedAt": "2026-12-03T08:00:00.000Z"
   }
 ]

@@ -1,0 +1,54 @@
+# Salvează pe site documentele care sunt încă doar legături către gov.md.
+#
+# Pornire manuală: în depozitul GitHub, fila "Actions" > "Salvează documentele de pe gov.md" > "Run workflow".
+# Fișierele (PDF etc.) se descarcă de pe gov.md, se verifică și se pun în storage/uploads/docs/, iar legăturile din documente,
+# noutăți, evenimente și "Acces rapid" trec pe fișierele de pe site-ul nostru (vezi scripts/localize-documents.js).
+# Apoi se salvează modificările în depozit și se pornește publicarea paginii (1-2 minute).
+#
+# Dacă gov.md nu răspunde serverelor GitHub, lucrarea se oprește cu eroare și nu schimbă nimic.
+# Atunci fișierele se pot descărca manual în folderul "documente-gov-md/" din depozit (cu numele lor originale, de exemplu Raport_2025.pdf):
+# la următoarea pornire ele se iau de acolo.
+name: Salvează documentele de pe gov.md
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # salvează fișierele și conținutul actualizat în depozit
+  actions: write # pornește publicarea paginii după salvare (un "push" făcut de acest flux nu o pornește singur)
+
+concurrency:
+  group: salveaza-documente
+  cancel-in-progress: false
+
+jobs:
+  salveaza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Descarcă și salvează documentele
+        run: node scripts/localize-documents.js --local documente-gov-md
+      - name: Salvează modificările în depozit
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storage
+          if git diff --cached --quiet; then
+            echo "Nu există nimic de salvat."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Documente salvate pe site (de pe gov.md)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Pornește publicarea paginii
+        if: steps.save.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref "$GITHUB_REF_NAME"

@@ -493,7 +493,7 @@ test('conținutul public: lista proiectelor investiționale nu se trimite (nici 
 
 test('versiunea 9: secțiunea „Proiecte investiționale” primește setările panoului (settings.projects), fără să se atingă ce a scris omul', () => {
   const { seed, upgrades } = seedDefs();
-  assert.equal(seed.settings.seedRev, 9);
+  assert.ok(seed.settings.seedRev >= 9);
   assert.ok(upgrades.some(u => u.rev === 9));
   assert.deepEqual(seed.settings.projects, { title: 'Proiecte investiționale', label: 'Proiecte investiționale', url: 'https://proiecte.pages.dev/', pano: true });
   // conținut salvat de o versiune veche: setările lipsesc și se completează din seed

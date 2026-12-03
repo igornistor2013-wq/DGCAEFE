@@ -212,5 +212,21 @@
   {
     "rev": 9,
     "note": "Proiecte investiționale: secțiunea are un singur panou, panorama, care duce la site-ul cu proiecte; titlul secțiunii, textul de pe panou, adresa site-ului și afișarea panoului se editează din administrare (settings.projects). Lista proiectelor și textele ei nu se mai afișează."
+  },
+  {
+    "rev": 10,
+    "note": "Programe de cooperare: programul ESPON 2030 și cinci buletine informative noi (Interreg NEXT România–Republica Moldova: martie, august și octombrie 2026; URBACT Moldova: septembrie și noiembrie 2026).",
+    "add": {
+      "programs": [
+        "espon"
+      ],
+      "documents": [
+        "7a70c9aa567a",
+        "1ffce60ad537",
+        "43178113759d",
+        "031ee227a087",
+        "53b6458673ed"
+      ]
+    }
   }
 ]
