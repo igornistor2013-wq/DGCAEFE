@@ -555,7 +555,7 @@
       amp.innerHTML = '<span class="amp-logo"><img class="plat-logo" src="assets/img/amp-logo.png" alt="" width="61" height="60"></span>' +
         '<div class="amp-main">' + (url ? '<a class="amp-t" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(co.ampTitle || url) + '</a>' : '<span class="amp-t">' + esc(co.ampTitle || '') + '</span>') +
         (co.ampText ? '<span class="amp-desc">' + esc(co.ampText) + '</span>' : '') +
-        (chips.length ? '<span class="amp-chips" aria-label="Informațiile centralizate de platformă">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</span>' : '') +
+        (chips.length ? '<span class="amp-chips" role="group" aria-label="Informațiile centralizate de platformă">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</span>' : '') +
         contactList(co.ampContacts, 'amp-contact') + '</div>' +
         '<span class="amp-go" aria-hidden="true">' + ico('ext') + '</span>';
     } else if (amp) amp.hidden = true;
@@ -595,6 +595,24 @@
       '<div class="pc-foot"><span class="pc-strand">' + ico('flag') + '<span>' + esc(p.strand || '') + '</span></span>' +
       (n ? '<button type="button" class="pc-docs" data-prog-docs="' + esc(p.id) + '">' + T('Documente (%1)', n) + '</button>' : '') +
       (p.site ? '<span class="pc-more" aria-hidden="true">' + T('Detalii') + ' →</span>' : '') + editLink('programs', p.id) + '</div></article>';
+  }
+
+  // Anunțurile cu termen-limită (instruiri, consultări, apeluri): se văd până la data-limită inclusiv, cele mai apropiate primele; fără dată rămân afișate.
+  function renderNotices() {
+    var box = $('#progNotices');
+    if (!box) return;
+    var now = DG.today();
+    var list = (((D.settings || {}).coop || {}).notices || []).filter(function (n) { return n && n.t && (!n.d || n.d >= now); })
+      .sort(function (a, b) { return (a.d || '9999') < (b.d || '9999') ? -1 : 1; });
+    box.hidden = !list.length;
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="subhead"><h3 class="subhead-t" id="h-notices">' + T('Anunțuri') + '</h3></div>' +
+      '<ul class="notice-grid" aria-labelledby="h-notices">' + list.map(function (n) {
+        var inner = (n.k ? '<span class="notice-k">' + esc(n.k) + '</span>' : '') + '<span class="notice-t">' + esc(n.t) + '</span>' +
+          (n.d ? '<span class="notice-d">' + T('Termen-limită') + ': <time datetime="' + esc(n.d) + '">' + esc(DG.fmtDate(n.d)) + '</time></span>' : '');
+        var url = /^https?:\/\//i.test(n.u || '') ? n.u : '';
+        return '<li class="notice">' + (url ? '<a class="notice-a" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '<span class="notice-go" aria-hidden="true">' + ico('ext') + '</span></a>' : '<div class="notice-a">' + inner + '</div>') + '</li>';
+      }).join('') + '</ul>';
   }
 
   function renderPrograms() {
@@ -1433,6 +1451,7 @@
     renderLegal();
     renderCoop();
     renderPrograms();
+    renderNotices();
     renderDocs();
     renderEvents();
     renderGallery();

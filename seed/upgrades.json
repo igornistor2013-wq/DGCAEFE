@@ -247,5 +247,14 @@
         "coop.acordContacts"
       ]
     }
+  },
+  {
+    "rev": 13,
+    "note": "Programe: anunțuri cu termen-limită (instruirea TESIM, consultările pentru Marea Neagră și Regiunea Dunării), care dispar singure după data-limită; se editează din „Setări → Cooperare”.",
+    "fillEmpty": {
+      "settings": [
+        "coop.notices"
+      ]
+    }
   }
 ]

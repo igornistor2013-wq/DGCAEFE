@@ -1,0 +1,30 @@
+# Verifică, o dată pe lună, legăturile paginii: fișierele de pe site (fotografii, documente) și legăturile către alte site-uri.
+#
+# Rulează singură, pe 8 ale fiecărei luni, și poate fi pornită oricând manual:
+# fila "Actions" > "Verificarea legăturilor" > "Run workflow".
+# Rezultatul se vede în pagina rulării (secțiunea "Summary"): ce nu mai există și ce trebuie verificat manual.
+# Rularea apare ca eșuată (și GitHub trimite un e-mail) doar dacă lipsește un fișier de pe site sau o legătură este stricată
+# (pagina nu mai există, domeniul a dispărut, certificatul este nevalid). Site-urile care nu răspund programelor
+# (403, 429, probleme trecătoare) sunt listate separat, ca "de verificat manual", și nu strică rularea.
+# Nu modifică nimic în depozit.
+name: Verificarea legăturilor
+
+on:
+  schedule:
+    - cron: '41 4 8 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  legaturi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verifică legăturile
+        run: node scripts/check-links.js

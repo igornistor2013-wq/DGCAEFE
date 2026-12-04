@@ -311,6 +311,18 @@ test('textele paginii: validare și salvare', async () => {
   assert.deepEqual(mails.data.coop.acordContacts, []);
   assert.deepEqual((await call('GET', '/api/public', undefined, { anonymous: true })).data.settings.coop.ampContacts, [{ e: 'dpi@gov.md', n: 'Direcția' }], 'contactele sunt publice');
   await call('PUT', '/api/admin/settings', { ...cur });
+
+  // anunțurile cu termen-limită din „Programe”: titlul este obligatoriu, data și adresa se verifică, rândurile goale dispar
+  assert.equal(cur.coop.notices.length, 3);
+  assert.ok(cur.coop.notices.every(n => n.t && /^\d{4}-\d{2}-\d{2}$/.test(n.d) && /^https:\/\/(?!gov\.md)/.test(n.u)), 'anunțurile din conținutul de pornire: cu termen și adresă externă, nu a paginii gov.md');
+  for (const bad of [[{ k: 'Consultare', d: '2027-01-15' }], [{ t: 'Titlu', d: '2027-02-30' }], [{ t: 'Titlu', u: 'javascript:alert(1)' }], Array.from({ length: 9 }, (_, i) => ({ t: `Anunț ${i}` }))]) {
+    assert.equal((await call('PUT', '/api/admin/settings', { ...cur, coop: { ...cur.coop, notices: bad } })).status, 400, JSON.stringify(bad).slice(0, 40));
+  }
+  const nt = await call('PUT', '/api/admin/settings', { ...cur, coop: { ...cur.coop, notices: [{ k: ' Apel ', t: ' Anunț nou ', d: '2027-03-01', u: 'https://exemplu.md/apel' }, { t: 'Fără dată' }, { k: '', t: '', d: '', u: '' }] } });
+  assert.equal(nt.status, 200);
+  assert.deepEqual(nt.data.coop.notices, [{ t: 'Anunț nou', k: 'Apel', d: '2027-03-01', u: 'https://exemplu.md/apel' }, { t: 'Fără dată' }]);
+  assert.deepEqual((await call('GET', '/api/public', undefined, { anonymous: true })).data.settings.coop.notices, nt.data.coop.notices);
+  await call('PUT', '/api/admin/settings', { ...cur });
   const ok = await call('PUT', '/api/admin/settings', { ...cur, heroLead: 'Text nou de prezentare.' });
   assert.equal(ok.status, 200);
   const pub = (await call('GET', '/api/public', undefined, { anonymous: true })).data;

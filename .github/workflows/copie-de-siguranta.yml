@@ -1,0 +1,51 @@
+# Copie de siguranță lunară a conținutului paginii (textele din storage/content și fotografiile/documentele din storage/uploads).
+#
+# Rulează singură, în prima zi a fiecărei luni, și poate fi pornită oricând manual:
+# fila "Actions" > "Copie de siguranță lunară" > "Run workflow".
+# Arhiva se descarcă din pagina rulării, la secțiunea "Artifacts" (se păstrează 90 de zile, deci ultimele ~3 copii lunare).
+# În arhiva descărcată se află fișierul copie-dgaefe-DATA.zip; are aceeași structură ca „Copie de siguranță” din panoul de administrare.
+# Restaurare: dezarhivați copia în folderul storage/ (peste cel existent), apoi Commit + Push.
+#
+# Conținutul se află oricum și în istoricul depozitului (fiecare modificare este o versiune); copia lunară este în plus,
+# pentru cazul în care depozitul ar fi șters sau stricat.
+# Dacă un fișier de conținut este JSON stricat, copia se face oricum, dar rularea apare ca eșuată și GitHub trimite un e-mail.
+name: Copie de siguranță lunară
+
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Împachetează conținutul
+        id: zip
+        continue-on-error: true
+        run: |
+          NAME="copie-dgaefe-$(date -u +%F)"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          node scripts/backup-storage.js --out "$NAME.zip"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: ${{ steps.zip.outputs.name }}.zip
+          retention-days: 90
+          if-no-files-found: error
+      - name: Avertizează dacă s-a găsit conținut stricat
+        if: steps.zip.outcome == 'failure'
+        run: |
+          echo "::error::Copia s-a salvat, dar un fișier de conținut este stricat (vezi pasul „Împachetează conținutul”)."
+          exit 1

@@ -261,3 +261,73 @@ test('contactele din „Cooperare externă” (AMP, Acordul cu România): se com
   const again = overlay.apply(mine, seed, upgrades);
   assert.deepEqual(again.content.settings.coop.ampContacts, [{ e: 'altcineva@exemplu.md' }]);
 });
+
+test('anunțurile din „Programe”: se completează la cei cu setări salvate, iar adresele duc la site-urile programelor, nu la gov.md', () => {
+  const overlay = require('../web/assets/js/content-overlay.js');
+  const seed = Object.fromEntries(overlay.NAMES.map(n => [n, readJson(path.join(ROOT, 'seed', 'content', `${n}.json`))]));
+  const upgrades = readJson(path.join(ROOT, 'seed', 'upgrades.json'));
+  assert.equal(seed.settings.coop.notices.length, 3);
+  for (const n of seed.settings.coop.notices) assert.ok(n.k && n.t && n.d && !/gov\.md/.test(n.u), n.t);
+  assert.deepEqual(seed.settings.coop.notices.map(n => n.d), ['2026-12-07', '2026-12-10', '2027-01-15']);
+  const base = JSON.parse(JSON.stringify(seed));
+  base.settings.seedRev = 12;
+  delete base.settings.coop.notices;
+  assert.deepEqual(overlay.apply(base, seed, upgrades).content.settings.coop.notices, seed.settings.coop.notices);
+  base.settings.coop.notices = [{ t: 'Al meu' }];
+  assert.deepEqual(overlay.apply(base, seed, upgrades).content.settings.coop.notices, [{ t: 'Al meu' }], 'ce a scris omul rămâne');
+});
+
+// gov.md trimite doar certificatul propriu, fără cel intermediar: aici se reproduce cu o autoritate de test (rădăcină → intermediar → server).
+function certs() {
+  const d = tmp();
+  const ossl = (...a) => execFileSync('openssl', a, { cwd: d, stdio: 'pipe' });
+  try {
+    ossl('version');
+  } catch (e) {
+    return null;
+  }
+  const mk = (name, subj, signer, ext) => {
+    ossl('req', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${name}.key`, '-out', `${name}.csr`, '-subj', `/CN=${subj}`);
+    fs.writeFileSync(path.join(d, `${name}.ext`), ext);
+    ossl('x509', '-req', '-in', `${name}.csr`, '-CA', `${signer}.pem`, '-CAkey', `${signer}.key`, '-CAcreateserial', '-out', `${name}.pem`, '-days', '2', '-extfile', `${name}.ext`);
+  };
+  const root = (name) => ossl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${name}.key`, '-out', `${name}.pem`, '-subj', `/CN=${name}`, '-days', '2', '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=keyCertSign');
+  root('root');
+  root('other-root');
+  mk('inter', 'Test-Intermediar', 'root', 'basicConstraints=critical,CA:TRUE\nkeyUsage=keyCertSign\n');
+  mk('rogue', 'Intermediar-fals', 'other-root', 'basicConstraints=critical,CA:TRUE\nkeyUsage=keyCertSign\n');
+  const leaf = (name, signer, aia) => mk(name, 'localhost', signer, `subjectAltName=DNS:localhost,IP:127.0.0.1\nauthorityInfoAccess=caIssuers;URI:${aia}\n`);
+  return { d, ossl, leaf, read: n => fs.readFileSync(path.join(d, n)), der: n => ossl('x509', '-in', n, '-outform', 'DER') };
+}
+
+test('certificat intermediar lipsă (ca la gov.md): se completează din „CA Issuers” și se acceptă numai dacă se verifică până la o autoritate de încredere', async t => {
+  const c = certs();
+  if (!c) return t.skip('openssl nu este disponibil');
+  // serverul de certificate: unul bun și unul care dă un intermediar care nu a semnat certificatul serverului
+  const aia = http.createServer((q, r) => r.writeHead(200).end(q.url === '/inter.der' ? c.der('inter.pem') : c.der('rogue.pem')));
+  await new Promise(r => aia.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${aia.address().port}`;
+  c.leaf('leaf-good', 'inter', `${base}/inter.der`);
+  c.leaf('leaf-rogue', 'inter', `${base}/rogue.der`);
+  c.leaf('leaf-noaia', 'inter', `${base}/nu-exista.der`);
+  const serve = name => new Promise(r => {
+    const s = require('https').createServer({ key: c.read(`${name}.key`), cert: c.read(`${name}.pem`) }, (q, res) => res.writeHead(200, { 'content-type': 'application/pdf' }).end(PDF));
+    s.listen(0, '127.0.0.1', () => r(s));
+  });
+  const roots = [c.read('root.pem').toString()];
+  const servers = [await serve('leaf-good'), await serve('leaf-rogue'), await serve('leaf-noaia')];
+  const bad = await serve('leaf-good'); // același certificat, dar autoritatea de rădăcină nu este în lista de încredere
+  try {
+    const url = s => `https://localhost:${s.address().port}/ok.pdf`;
+    const opts = { maxBytes: 1e6, retries: 1, wait: 1 };
+    const ok = await L.download(url(servers[0]), { ...opts, roots });
+    assert.ok(ok.buf && ok.buf.equals(PDF), JSON.stringify(ok.error));
+    assert.match((await L.download(url(servers[1]), { ...opts, roots })).error, /UNABLE_TO_VERIFY_LEAF_SIGNATURE/, 'un intermediar care nu a semnat certificatul serverului nu se acceptă');
+    assert.match((await L.download(url(servers[2]), { ...opts, roots })).error, /UNABLE_TO_VERIFY_LEAF_SIGNATURE/, 'fără adresa intermediarului, certificatul rămâne neverificat');
+    // același server, fără autoritatea de rădăcină în lista de încredere: nu se acceptă nimic
+    assert.match((await L.download(`https://127.0.0.1:${bad.address().port}/ok.pdf`, opts)).error, /UNABLE_TO_VERIFY|CERT|SELF_SIGNED/, 'rădăcina necunoscută nu devine de încredere');
+  } finally {
+    aia.close();
+    [...servers, bad].forEach(s => s.close());
+  }
+});

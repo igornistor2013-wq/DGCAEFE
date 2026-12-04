@@ -14,10 +14,17 @@
 // Cu --local <folder>, un fișier cu același nume ca în adresă (de exemplu Raport_2025.pdf) se ia din acel folder, fără descărcare:
 // pentru cazul în care gov.md nu răspunde serverelor GitHub și fișierele se descarcă manual.
 // Se poate rula de oricâte ori: ce a fost deja salvat nu se mai atinge.
+// Conexiunea: gov.md trimite doar certificatul propriu, fără cel intermediar (browserele îl completează singure, dar Node nu).
+// Când apare această eroare, scriptul citește din certificat adresa „CA Issuers”, descarcă certificatul intermediar și îl
+// folosește numai dacă se verifică prin semnătură până la o autoritate de încredere (lista de sistem a Node). Verificarea
+// certificatului nu se dezactivează niciodată.
 // Cod de ieșire: 1 dacă erau fișiere de salvat și niciunul nu a putut fi salvat; altfel 0.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const https = require('https');
+const tls = require('tls');
+const { X509Certificate } = crypto;
 const cfg = require('../lib/config');
 const overlay = require('../web/assets/js/content-overlay.js');
 const { sniff, slug, DOC_EXT } = require('../web/assets/js/admin-schemas.js');
@@ -67,29 +74,135 @@ function storedName(f) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+const HEADERS = { 'user-agent': UA, accept: 'application/pdf,application/octet-stream,*/*;q=0.8', 'accept-language': 'ro,en;q=0.7' };
+const CHAIN_ERRORS = ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_GET_ISSUER_CERT'];
+
+// Unele servere (gov.md printre ele) trimit doar certificatul propriu, fără certificatul intermediar. Browserele îl descarcă singure
+// (adresa lui este scrisă în certificat, la „CA Issuers”), Node nu. Îl completăm la fel, dar îl acceptăm doar dacă semnătura lui se verifică,
+// pas cu pas, până la o autoritate de certificare din lista de încredere: un certificat primit de pe rețea nu devine niciodată autoritate de sine stătătoare.
+function peerLeaf(host, port, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const sock = tls.connect({ host, port, servername: host, rejectUnauthorized: false, timeout: timeoutMs }, () => {
+      const raw = sock.getPeerCertificate(true).raw;
+      sock.end();
+      raw ? resolve(new X509Certificate(raw)) : reject(new Error('serverul nu a trimis certificat'));
+    });
+    sock.on('error', reject);
+    sock.on('timeout', () => { sock.destroy(); reject(new Error('timp depășit')); });
+  });
+}
+
+async function missingIntermediates(host, port, { roots = [], timeoutMs = 20000, fetchFn = fetch } = {}) {
+  const trusted = tls.rootCertificates.concat(roots).map(p => new X509Certificate(p));
+  const chain = [await peerLeaf(host, port, timeoutMs)];
+  for (let i = 0; i < 4; i++) {
+    const cur = chain[chain.length - 1];
+    if (trusted.some(r => cur.checkIssued(r) && cur.verify(r.publicKey))) return chain.slice(1).map(c => c.toString());
+    const m = /CA Issuers - URI:(https?:\/\/\S+)/.exec(cur.infoAccess || '');
+    if (!m) break;
+    const res = await fetchFn(m[1], { signal: AbortSignal.timeout(timeoutMs), headers: HEADERS });
+    if (!res.ok) break;
+    const issuer = new X509Certificate(Buffer.from(await res.arrayBuffer()));
+    if (!cur.checkIssued(issuer) || !cur.verify(issuer.publicKey)) break;
+    chain.push(issuer);
+  }
+  throw new Error('lanțul de certificate al serverului nu poate fi completat și verificat');
+}
+
+// O cerere HTTPS cu lista de certificate de încredere dată; urmează redirecționările. { status, headers, buf } sau { error }.
+function httpsGet(url, { caFor, maxBytes, timeoutMs, redirects = 5 }) {
+  return new Promise(resolve => {
+    const u = new URL(url);
+    const req = https.get(u, { ca: caFor(`${u.hostname}:${u.port || 443}`), headers: HEADERS, timeout: timeoutMs }, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
+        res.resume();
+        const next = new URL(res.headers.location, u);
+        if (next.protocol !== 'https:') return resolve({ error: Object.assign(new Error('redirecționare în afara https'), { code: 'REDIRECT' }) });
+        return resolve(httpsGet(next.href, { caFor, maxBytes, timeoutMs, redirects: redirects - 1 }));
+      }
+      if (res.statusCode !== 200) {
+        res.resume();
+        return resolve({ status: res.statusCode });
+      }
+      const declared = Number(res.headers['content-length']);
+      if (declared > maxBytes) {
+        res.destroy();
+        return resolve({ status: 200, tooBig: declared });
+      }
+      const chunks = [];
+      let size = 0;
+      res.on('data', c => {
+        size += c.length;
+        if (size > maxBytes) {
+          res.destroy();
+          return resolve({ status: 200, tooBig: size });
+        }
+        chunks.push(c);
+      });
+      res.on('end', () => resolve({ status: 200, buf: Buffer.concat(chunks) }));
+      res.on('error', e => resolve({ error: e }));
+    });
+    req.on('timeout', () => req.destroy(Object.assign(new Error('timp depășit'), { code: 'TIMEOUT' })));
+    req.on('error', e => resolve({ error: e }));
+  });
+}
+
+// Pentru fiecare gazdă, certificatele intermediare lipsă se caută o singură dată.
+const chains = new Map();
+
 // Descarcă o adresă: { buf } sau { error }. Reîncearcă la erori de rețea și de server, nu și la „nu există” / „interzis”.
-async function download(url, { maxBytes, retries = 3, timeoutMs = 90000, wait = 1500, fetchFn = fetch } = {}) {
-  let last = 'eroare necunoscută';
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const res = await fetchFn(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs), headers: { 'user-agent': UA, accept: 'application/pdf,application/octet-stream,*/*;q=0.8', 'accept-language': 'ro,en;q=0.7' } });
-      if (!res.ok) {
-        last = `răspuns ${res.status}`;
-        if (res.status !== 429 && res.status < 500) return { error: last };
-      } else {
-        const declared = Number(res.headers.get('content-length'));
-        if (declared > maxBytes) return { error: `fișierul este prea mare (${(declared / 1048576).toFixed(1)} MB)` };
+// Adresele https merg prin node:https (cu completarea certificatului intermediar, la nevoie); cele http prin fetch (pentru teste).
+async function request(url, { maxBytes, timeoutMs = 90000, fetchFn = fetch, roots = [] } = {}) {
+  const caFor = key => tls.rootCertificates.concat(roots, chains.get(key) || []);
+  if (!/^https:/i.test(url)) {
+    const res = await fetchFn(url, { redirect: 'follow', signal: AbortSignal.timeout(timeoutMs), headers: HEADERS });
+    const out = { status: res.status };
+    if (res.ok) {
+      const declared = Number(res.headers.get('content-length'));
+      if (declared > maxBytes) out.tooBig = declared;
+      else {
         const chunks = [];
         let size = 0;
         for await (const c of res.body) {
           size += c.length;
-          if (size > maxBytes) return { error: 'fișierul este prea mare' };
+          if (size > maxBytes) {
+            out.tooBig = size;
+            break;
+          }
           chunks.push(Buffer.from(c));
         }
-        return { buf: Buffer.concat(chunks) };
+        if (!out.tooBig) out.buf = Buffer.concat(chunks);
       }
+    }
+    return out;
+  }
+  let r = await httpsGet(url, { caFor, maxBytes, timeoutMs });
+  const u = new URL(url);
+  const key = `${u.hostname}:${u.port || 443}`;
+  if (r.error && CHAIN_ERRORS.includes(r.error.code) && !chains.has(key)) {
+    try {
+      chains.set(key, await missingIntermediates(u.hostname, Number(u.port) || 443, { roots, timeoutMs: 20000, fetchFn }));
     } catch (e) {
-      last = (e && e.cause && e.cause.code) || (e && e.name === 'TimeoutError' ? 'timp depășit' : e && e.message) || last;
+      return { error: `${r.error.code} (${e.message})`, fatal: true };
+    }
+    r = await httpsGet(url, { caFor, maxBytes, timeoutMs });
+  }
+  if (r.error) throw r.error;
+  return r;
+}
+
+async function download(url, { maxBytes, retries = 3, timeoutMs = 90000, wait = 1500, fetchFn = fetch, roots = [] } = {}) {
+  let last = 'eroare necunoscută';
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const r = await request(url, { maxBytes, timeoutMs, fetchFn, roots });
+      if (r.fatal) return { error: r.error };
+      if (r.tooBig) return { error: `fișierul este prea mare (${(r.tooBig / 1048576).toFixed(1)} MB)` };
+      if (r.buf) return { buf: r.buf };
+      last = `răspuns ${r.status}`;
+      if (r.status !== 429 && r.status < 500) return { error: last };
+    } catch (e) {
+      last = (e && e.code) || (e && e.cause && e.cause.code) || (e && e.name === 'TimeoutError' ? 'timp depășit' : e && e.message) || last;
     }
     if (attempt < retries) await sleep(wait * attempt);
   }
@@ -161,7 +274,7 @@ async function run(opts) {
       if (local) buf = fs.readFileSync(local);
       else if (fs.existsSync(target)) buf = fs.readFileSync(target); // salvat la o rulare anterioară, dar legătura nu fusese încă înlocuită
       else {
-        const r = await (opts.download || download)(f.url, { maxBytes, retries: opts.retries || 3, wait: opts.wait });
+        const r = await (opts.download || download)(f.url, { maxBytes, retries: opts.retries || 3, wait: opts.wait, roots: opts.roots });
         if (r.error) {
           failed.push({ url: f.url, reason: r.error });
           log(`✗ ${f.original}: ${r.error}`);
@@ -230,7 +343,7 @@ async function main() {
   process.exit(r.total && !r.saved.length ? 1 : 0);
 }
 
-module.exports = { directFile, collect, storedName, download, rewrite, run };
+module.exports = { directFile, collect, storedName, download, request, missingIntermediates, rewrite, run };
 
 if (require.main === module) {
   main().catch(e => {

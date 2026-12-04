@@ -137,7 +137,9 @@
         const input =
           sf.type === 'textarea'
             ? '<textarea ' + common + ' rows="' + (sf.rows || 3) + '">' + esc(v) + '</textarea>'
-            : '<input type="text" ' + common + ' value="' + esc(v) + '"' + (sf.type === 'url' ? ' inputmode="url" spellcheck="false" autocapitalize="none"' : '') + '>';
+            : sf.type === 'date'
+              ? '<input type="date" ' + common.replace(/ maxlength="\d+"/, '') + ' value="' + esc(v) + '">'
+              : '<input type="text" ' + common + ' value="' + esc(v) + '"' + (sf.type === 'url' ? ' inputmode="url" spellcheck="false" autocapitalize="none"' : '') + '>';
         return '<div class="fld w-' + (sf.w || 'full') + '"><label for="' + id + '">' + esc(sf.label) + '</label>' + input + '</div>';
       })
       .join('');

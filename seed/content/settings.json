@@ -244,7 +244,7 @@
     "url": "https://proiecte.pages.dev/",
     "pano": true
   },
-  "seedRev": 12,
+  "seedRev": 13,
   "coop": {
     "title": "Cooperare externă",
     "acordTitle": "Acordul cu Guvernul României",
@@ -275,6 +275,26 @@
       },
       {
         "e": "igor.nistor@gov.md"
+      }
+    ],
+    "notices": [
+      {
+        "k": "Instruire · Interreg NEXT (TESIM)",
+        "t": "Instruirea „Comunicarea proiectelor Interreg NEXT în practică”, 9–11 decembrie 2026",
+        "d": "2026-12-07",
+        "u": "https://interregtesimnext.eu/events/goforcooperation-weeks-interreg-next-project-communication-in-practice/"
+      },
+      {
+        "k": "Consultare · Bazinul Mării Negre",
+        "t": "Consultarea părților interesate privind pregătirea Programului Interreg Bazinul Mării Negre 2028–2034",
+        "d": "2026-12-10",
+        "u": "https://blacksea-cbc.net/communication/news/news-2026/stakeholders-consultation-preparation-of-interreg-black-sea-basin-programme-2028-2034"
+      },
+      {
+        "k": "Consultare · Regiunea Dunării",
+        "t": "Consultarea publică privind proiectul Analizei teritoriale a Regiunii Dunării",
+        "d": "2027-01-15",
+        "u": "https://interreg-danube.eu/news/help-shape-the-future-of-the-danube-region"
       }
     ]
   }

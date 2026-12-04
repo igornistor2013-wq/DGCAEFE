@@ -225,6 +225,16 @@
             hint: 'Se afișează pe cardul platformei. Numele și funcția sunt opționale.',
             sub: [{ name: 'e', label: 'Adresa de e-mail', w: 'half', max: 120, placeholder: 'nume@gov.md' }, { name: 'n', label: 'Numele și funcția', w: 'half', max: 120 }]
           },
+          {
+            name: 'coop.notices', label: 'Anunțuri la programe (secțiunea „Programe”)', type: 'repeater', max: 8, addLabel: 'Adaugă anunț', emptyText: 'Niciun anunț adăugat.',
+            hint: 'Apar deasupra programelor, cu termenul-limită. După data-limită anunțul dispare singur din pagină (rămâne aici, ca să-l puteți reînnoi sau șterge). Fără dată, anunțul rămâne afișat.',
+            sub: [
+              { name: 'k', label: 'Tipul și programul', w: 'twothirds', max: 80, placeholder: 'Consultare · Bazinul Mării Negre' },
+              { name: 'd', label: 'Termen-limită', type: 'date', w: 'third' },
+              { name: 't', label: 'Titlul', max: 220 },
+              { name: 'u', label: 'Adresa paginii cu detalii', type: 'url', max: 1000, placeholder: 'https://' }
+            ]
+          },
           { type: 'heading', label: 'Contacte' },
           { name: 'contact.address', label: 'Adresa', type: 'textarea', rows: 2, max: 300 },
           { name: 'contact.phones', label: 'Telefoane', type: 'lines', rows: 8, w: 'half', hint: 'Câte un număr pe rând.' },

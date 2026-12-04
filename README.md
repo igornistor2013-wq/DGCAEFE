@@ -177,6 +177,13 @@ Cele două fluxuri de lucru din `.github/workflows/` pornesc singure:
 
 Un al treilea flux, **Salvează documentele de pe gov.md** (`documente-gov-md.yml`), pornește doar manual (**Actions → Salvează documentele de pe gov.md → Run workflow**). El descarcă fișierele (PDF etc.) la care documentele, noutățile, evenimentele și „Acces rapid” trimit încă la gov.md, le verifică după conținut, le salvează în `storage/uploads/docs/` și pune legăturile pe fișierele site-ului, ca documentele să rămână și dacă dispar de pe gov.md. Apoi salvează modificările în depozit și pornește publicarea paginii. Un fișier care nu se poate descărca rămâne cu legătura veche; dacă gov.md nu răspunde serverelor GitHub, fluxul se oprește cu eroare și nu schimbă nimic. În acest caz, descărcați fișierele manual, puneți-le (cu numele lor originale, de exemplu `Raport_2025.pdf`) într-un folder `documente-gov-md/` din depozit și porniți fluxul din nou. Același lucru se poate face local: `node scripts/localize-documents.js` (opțiuni: `--dry-run`, `--local <folder>`, `--data <folder>`). După rularea fluxului, în GitHub Desktop apăsați **Fetch origin** / **Pull origin**, ca să aduceți fișierele salvate pe calculator.
 
+Încă două fluxuri pornesc singure, o dată pe lună, și pot fi pornite și manual (**Actions → numele fluxului → Run workflow**); niciunul nu modifică depozitul:
+
+- **Copie de siguranță lunară** (`copie-de-siguranta.yml`, în prima zi a lunii): împachetează `storage/content` și `storage/uploads` într-o arhivă ZIP, cu aceeași structură ca „Copie de siguranță” din panou (`scripts/backup-storage.js`). Arhiva se descarcă din pagina rulării, la **Artifacts** (se păstrează 90 de zile, deci ultimele aproximativ 3 copii; în arhiva descărcată se află fișierul `copie-dgaefe-DATA.zip`). Dacă un fișier de conținut este JSON stricat, copia se face oricum, dar rularea apare ca eșuată și GitHub trimite un e-mail. Restaurare: dezarhivați copia în folderul `storage/`, peste cel existent, apoi Commit + Push. Conținutul se află oricum și în istoricul depozitului; copia lunară este în plus.
+- **Verificarea legăturilor** (`verificare-legaturi.yml`, pe 8 ale lunii): verifică dacă fișierele de pe site la care trimite conținutul (fotografii, documente) există și dacă legăturile către alte site-uri mai răspund (`scripts/check-links.js`; local: `node scripts/check-links.js`, cu `--no-external` doar pentru fișierele de pe site). Raportul se vede în pagina rulării, la **Summary**. Rularea eșuează (și vine un e-mail) doar dacă lipsește un fișier de pe site sau o legătură este stricată (pagină inexistentă, domeniu dispărut, certificat nevalid). Site-urile care nu răspund programelor (403, 429, probleme trecătoare) apar separat, ca „de verificat manual”, și nu strică rularea.
+
+GitHub oprește fluxurile programate dacă în depozit nu se face nicio modificare timp de 60 de zile: dacă primiți mesajul că fluxurile au fost dezactivate, apăsați **Enable workflow** în fila Actions.
+
 ### 5.3 Varianta A — GitHub Pages cu administrare direct în depozit (gratuit)
 
 Pagina publicată pe GitHub Pages include panoul de administrare, la adresa `https://NUME-UTILIZATOR.github.io/NUME-DEPOZIT/admin/`. Conectarea se face cu un **jeton de acces GitHub** (în loc de utilizator și parolă). Fiecare salvare devine o modificare („commit”) în folderul `storage/` al depozitului, iar fluxul „Publică pe GitHub Pages” reconstruiește pagina în 1–2 minute. Nu este nevoie de server, de card bancar sau de plată.
@@ -354,7 +361,7 @@ storage/
 
 - **Copie de siguranță:** în panou, „Publicare și copii” → „Descarcă copia de siguranță (ZIP)”. Conține `content/` și `uploads/` (inclusiv ciornele), fără parole. Faceți o copie periodic, mai ales înainte de modificări mari.
 - **Restaurare:** opriți aplicația, dezarhivați copia peste `DATA_DIR`, porniți din nou aplicația.
-- **Pe GitHub Pages (varianta A)** datele se află în depozit, în `storage/content` și `storage/uploads`, iar copia de siguranță este istoricul GitHub: orice versiune anterioară se poate reface (vezi 5.3). Pagina „Publicare și copii” oferă și descărcarea întregului depozit (ZIP) de la GitHub.
+- **Pe GitHub Pages (varianta A)** datele se află în depozit, în `storage/content` și `storage/uploads`, iar copia de siguranță este istoricul GitHub: orice versiune anterioară se poate reface (vezi 5.3); în plus, o copie lunară în ZIP se face automat (vezi 5.2). Pagina „Publicare și copii” oferă și descărcarea întregului depozit (ZIP) de la GitHub.
 - Fișierele încărcate și nefolosite (de exemplu o fotografie încărcată și abandonată fără a salva) se șterg automat după 24 de ore. Un fișier șters din panou este eliminat și de pe disc.
 - Scrierea fișierelor este atomică: o oprire bruscă a serverului nu corupe conținutul.
 
@@ -414,10 +421,11 @@ seed/i18n/             dicționarele de traducere (ru, en); lib/i18n-data.js le 
 seed/                  conținutul de pornire (copiat în DATA_DIR la prima pornire); upgrades.json descrie ce se
                        schimbă la cei care au deja conținut salvat (vezi 7.1)
 scripts/               build-static.js (versiunea statică), set-password.js (resetarea parolei), i18n-check.js (texte netraduse),
-                       localize-documents.js (salvează pe site fișierele de pe gov.md, vezi 5.2)
+                       localize-documents.js (salvează pe site fișierele de pe gov.md, vezi 5.2), backup-storage.js (copia lunară),
+                       check-links.js (verificarea legăturilor, vezi 5.2)
 test/                  teste automate
 test-support/          simulatorul API-ului GitHub și conținutul „vechi” reconstituit pentru teste
-.github/workflows/     teste, publicare pe GitHub Pages și salvarea documentelor de pe gov.md
+.github/workflows/     teste, publicare pe GitHub Pages, salvarea documentelor de pe gov.md, copia de siguranță lunară și verificarea legăturilor
 Dockerfile, docker-compose.yml, render.yaml, .env.example
 ```
 

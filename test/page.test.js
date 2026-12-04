@@ -43,6 +43,13 @@ test('programele de cooperare: file pe niveluri (transfrontalier, transnațional
   assert.match(css, /\.pc-link::before\{content:"";position:absolute;inset:0;/, 'legătura acoperă toată fișa');
   assert.doesNotMatch(css, /\.pc-link::after/, 'a[target="_blank"]::after nu trebuie suprascris de acoperire');
   assert.match(css, /a\[target="_blank"\]::after\{[^}]*clip:rect\(0 0 0 0\)/, 'textul „se deschide într-o fereastră nouă” rămâne pentru cititoarele de ecran');
+  // anunțuri cu termen-limită deasupra programelor: se văd până la data-limită (inclusiv), apoi dispar singure
+  assert.match(html, /<h2 id="h-prog">[^]*?<div id="progNotices" hidden><\/div>[^]*?id="progTabs"/, 'blocul de anunțuri este între titlul secțiunii și file');
+  assert.match(site, /function renderNotices\(\)/);
+  assert.match(site, /n\.t && \(!n\.d \|\| n\.d >= now\)/, 'anunțurile cu termenul depășit nu se afișează');
+  assert.match(site, /renderPrograms\(\);\s+renderNotices\(\);/);
+  assert.match(site, /<time datetime="'/, 'termenul este marcat cu <time>');
+  assert.match(css, /\.notice-grid\{/);
   assert.match(site, /function progContacts\(/, 'persoanele de contact ale programului');
   assert.match(site, /progContacts\(p\) \+\s*'<div class="pc-foot">/, 'contactele sunt între cifre și subsolul fișei');
   assert.match(site, /'<a href="mailto:' \+ esc\(c\.e\)/, 'adresele sunt legături mailto');
@@ -600,4 +607,13 @@ test('funcțiile de bază: carduri-legături care deschid o fereastră (#functie
   assert.doesNotMatch(site, /syncFnToggle/);
   assert.match(css, /\.tabs\{display:flex;flex-direction:row;flex-wrap:wrap/);
   assert.doesNotMatch(css, /\.about-grid\{[^}]*5fr/);
+});
+
+test('accesibilitate (audit axe): numele butoanelor de limbă conține textul vizibil, grupul AMP are rol, legăturile de contact au cel puțin 24 px', () => {
+  assert.match(html, /aria-label="RO, Română">RO</);
+  assert.match(html, /aria-label="RU, Русский">RU</);
+  assert.match(html, /aria-label="EN, English">EN</);
+  assert.match(html, /class="amp-chips" role="group" aria-label=/);
+  assert.match(site, /class="amp-chips" role="group" aria-label=/);
+  assert.match(css, /\.contact-list a\{[^}]*min-height:24px/);
 });

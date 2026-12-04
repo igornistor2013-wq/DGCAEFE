@@ -480,7 +480,21 @@
           ampUrl: url(co.ampUrl, 'Platforma AMP, adresa'),
           ampChips: strList(co.ampChips, 'Platforma AMP, etichetele', { max: 10, item: 60 }),
           ampContacts: contactList(co.ampContacts, 'Platforma AMP, contactele'),
-          acordContacts: contactList(co.acordContacts, 'Acordul cu România, contactele')
+          acordContacts: contactList(co.acordContacts, 'Acordul cu România, contactele'),
+          // anunțuri cu termen-limită, afișate în secțiunea „Programe”; după data-limită dispar singure din pagină
+          notices: objList(co.notices, 'Anunțuri la programe', 8, n => {
+            const k = str(n && n.k, 'Anunțuri, tipul', { max: 80 });
+            const t = str(n && n.t, 'Anunțuri, titlul', { max: 220 });
+            const d = date(n && n.d, 'Anunțuri, termenul-limită');
+            const u = url(n && n.u, 'Anunțuri, adresa');
+            if (!k && !t && !d && !u) return null;
+            if (!t) throw bad('Fiecare anunț trebuie să aibă un titlu.');
+            const out = { t };
+            if (k) out.k = k;
+            if (d) out.d = d;
+            if (u) out.u = u;
+            return out;
+          })
         },
         contact: {
           address: str(c.address, 'Adresa', { max: 300 }),
