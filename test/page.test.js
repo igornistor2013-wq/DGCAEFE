@@ -50,6 +50,10 @@ test('programele de cooperare: file pe niveluri (transfrontalier, transnațional
   assert.match(site, /renderPrograms\(\);\s+renderNotices\(\);/);
   assert.match(site, /<time datetime="'/, 'termenul este marcat cu <time>');
   assert.match(css, /\.notice-grid\{/);
+  // elementele listei de anunțuri nu moștenesc fundalul galben al mesajului generic „.notice” și nu folosesc culori de avertizare
+  assert.match(site, /<li class="notice-li">/);
+  assert.match(css, /\.notice-li\{display:flex\}/);
+  assert.match(css, /\.notice-d\{[^}]*background:var\(--tint\);color:var\(--blue\)/);
   assert.match(site, /function progContacts\(/, 'persoanele de contact ale programului');
   assert.match(site, /progContacts\(p\) \+\s*'<div class="pc-foot">/, 'contactele sunt între cifre și subsolul fișei');
   assert.match(site, /'<a href="mailto:' \+ esc\(c\.e\)/, 'adresele sunt legături mailto');

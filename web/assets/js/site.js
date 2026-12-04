@@ -611,7 +611,7 @@
         var inner = (n.k ? '<span class="notice-k">' + esc(n.k) + '</span>' : '') + '<span class="notice-t">' + esc(n.t) + '</span>' +
           (n.d ? '<span class="notice-d">' + T('Termen-limită') + ': <time datetime="' + esc(n.d) + '">' + esc(DG.fmtDate(n.d)) + '</time></span>' : '');
         var url = /^https?:\/\//i.test(n.u || '') ? n.u : '';
-        return '<li class="notice">' + (url ? '<a class="notice-a" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '<span class="notice-go" aria-hidden="true">' + ico('ext') + '</span></a>' : '<div class="notice-a">' + inner + '</div>') + '</li>';
+        return '<li class="notice-li">' + (url ? '<a class="notice-a" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '<span class="notice-go" aria-hidden="true">' + ico('ext') + '</span></a>' : '<div class="notice-a">' + inner + '</div>') + '</li>';
       }).join('') + '</ul>';
   }
 
