@@ -450,21 +450,34 @@ a.law-a:hover{background:var(--row);color:var(--ink);text-decoration:none}
 .rep-card.is-new .rep-lbl{color:#d5def5}
 .rep-wrap .edit-link{position:absolute;right:.5rem;bottom:.5rem}
 .rep-grid+.more-row{margin-top:-.25rem;margin-bottom:1.5rem}
-.amp{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1.5rem;align-items:center;padding:1.5rem 1.75rem;margin-bottom:1.25rem;background:var(--navy);border-radius:1.75rem;color:#fff;text-decoration:none;transition:background-color .15s}
-.amp:hover{background:#08246f;color:#fff}
-.amp-logo{display:grid;place-items:center;width:3.75rem;height:3.75rem;border-radius:1rem;background:#fff;overflow:hidden}
-.plat-logo{width:2.5rem;height:auto}
-.amp-main{display:flex;flex-direction:column;gap:.5rem;min-width:0}
-.amp-t{font-size:1.25rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;text-wrap:balance;color:#fff;text-decoration:none}
-.amp-t::before{content:"";position:absolute;inset:0;border-radius:1.75rem}
-.amp-t:hover{color:#fff}
-.amp-t:focus-visible{outline:0}
-.amp:has(.amp-t:focus-visible){outline:3px solid var(--focus-dark);outline-offset:3px}
-.amp-desc{font-size:.9375rem;line-height:1.6;color:#c9d3f0}
-.amp-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.25rem}
-.amp-chips span{padding:.25rem .75rem;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#e5ebfb;font-size:.8125rem;font-weight:500;line-height:1.5}
-.amp-go{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:#fff;color:var(--navy)}
-.amp-go .ico{width:1.25rem;height:1.25rem}
+/* Cardul Platformei AMP: titlul cu sigla, textul, lista informațiilor centralizate, butonul și contactele. Ordinea din pagină este cea de pe telefon; de la 80 rem
+   lista trece într-un panou în dreapta, pe toată înălțimea cardului. Butonul acoperă tot cardul (::before), deci se poate apăsa oriunde; contactele rămân deasupra. */
+.amp{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;padding:1.75rem;margin-bottom:1.25rem;background:var(--navy);border-radius:1.75rem;color:#fff;transition:background-color .15s}
+.amp:hover{background:#08246f}
+.amp-head{display:flex;align-items:center;gap:1.25rem}
+/* globul stă direct pe bleumarin: e pe jumătate alb, iar pe un pătrat alb marginea lui dreaptă nu se mai vede */
+.amp-logo{flex:none;width:4.5rem}
+.plat-logo{width:100%;height:auto}
+.amp-t{font-size:1.25rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;text-wrap:balance;color:#fff}
+.amp-desc{margin:0;font-size:.9375rem;line-height:1.6;color:#c9d3f0}
+.amp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem;margin-top:.625rem;font-size:.875rem;font-weight:500;line-height:1.35}
+.amp-list li{display:flex;align-items:center;gap:.5rem;min-height:2.875rem;padding-block:.3125rem;border-top:1px solid rgba(255,255,255,.16)}
+.amp-list li::before{content:"";flex:none;width:.4375rem;height:.4375rem;border-radius:50%;background:var(--yellow)}
+.amp-act{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2rem}
+.amp-btn::before{content:"";position:absolute;inset:0;border-radius:1.75rem}
+@media (max-width:21.99rem){.amp-list{grid-template-columns:minmax(0,1fr)}.amp-list li{min-height:2.25rem}}
+@media (min-width:48rem) and (max-width:79.99rem){.amp-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:80rem){
+  .amp{grid-template-columns:6rem minmax(0,1fr) 29.5rem;grid-template-rows:auto auto 1fr;gap:0 1.5rem;padding:2rem}
+  .amp-solo{grid-template-columns:6rem minmax(0,1fr)}
+  .amp-head{display:contents}
+  .amp-logo{grid-row:1/4;width:auto}
+  .amp-t,.amp-desc,.amp-act{grid-column:2}
+  .amp-desc{margin-top:.625rem}
+  .amp-act{align-self:start;margin-top:1.5rem}
+  .amp-info{grid-column:3;grid-row:1/4;margin-left:1.5rem;display:flex;flex-direction:column;padding:1.375rem 1.5rem .75rem;border-radius:1.25rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+  .amp-list{flex:1;grid-auto-rows:1fr;column-gap:1.25rem}
+}
 /* Proiecte investiționale: panorama (imagine statică cu toate proiectele de-a lungul autostrăzii); titlul este text HTML și duce la site-ul cu proiectele */
 .inv-pano{position:relative;isolation:isolate;width:100%;aspect-ratio:3840/679;min-height:12rem;border-radius:1.75rem;overflow:hidden;background:var(--navy)}
 /* umbra din spatele titlului: doar în colțul din stânga jos, în pagină (nu în imagine), ca restul panoramei să rămână curat */
@@ -540,8 +553,7 @@ a.notice-a:hover{color:var(--ink);box-shadow:0 .5rem 1.5rem rgba(6,28,92,.12)}
 .pc-contact + .pc-foot{margin-top:0}
 .ac-contact{margin:0 0 1.25rem}
 .ac-contact ul,.amp-contact ul{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
-.amp-contact{margin-top:.25rem}
-.amp-contact .cl-t{color:#c9d3f0}
+.amp .cl-t{color:#c9d3f0}
 .amp-contact li,.amp-contact a{color:#e5ebfb}
 .amp-contact a:hover{color:#fff}
 .pc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:auto;padding-top:1rem;border-top:1px solid var(--line2);font-size:.875rem}
@@ -866,9 +878,9 @@ body.nf-page main{flex:1 0 auto}
   .more-row{flex-direction:column;align-items:stretch;gap:.625rem;margin-top:1.5rem}
   .more-btn{width:100%;justify-content:center;padding:0 1.25rem}
   .more-info{text-align:center}
-  .amp{grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start;padding:1.25rem;border-radius:1.5rem}
-  .amp-t::before{border-radius:1.5rem}
-  .amp-go{display:none}
+  .amp{padding:1.25rem;border-radius:1.5rem}
+  .amp-head{gap:.875rem}
+  .amp-btn::before{border-radius:1.5rem}
   .rep-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
   .rep-grid>.rep-wrap:first-child:nth-last-child(odd){grid-column:1/-1}
   .quick li:last-child:nth-child(odd){grid-column:1/-1}
@@ -1005,7 +1017,7 @@ body.cc-open .totop{display:none}
 @media (prefers-reduced-motion:reduce){.cc-sw-ui,.cc-sw-ui::after{transition:none}}
 
 @media print{
-  .cc,.cc-dlg,.foot-link,.inv-pano,.topbar,.lang,.mainnav,.nav-ov,.nav-toggle,.adminbar,.search-open,.search-box,.quick,.toolbar,.doc-bar,.ev-filters,.chips,.more-row,.totop,.toasts,.edit-link,.contact-map,.maplink,.form,.skip,.hero-news,.amp-go,.prog-links button,.doc-tabs,.inv-ctl,.inv-fp,.inv-head,#fnToggle,#invToggle,.fold,.about-cta,.fn-chev,.inv-chev,.ev-go{display:none!important}
+  .cc,.cc-dlg,.foot-link,.inv-pano,.topbar,.lang,.mainnav,.nav-ov,.nav-toggle,.adminbar,.search-open,.search-box,.quick,.toolbar,.doc-bar,.ev-filters,.chips,.more-row,.totop,.toasts,.edit-link,.contact-map,.maplink,.form,.skip,.hero-news,.amp-btn,.prog-links button,.doc-tabs,.inv-ctl,.inv-fp,.inv-head,#fnToggle,#invToggle,.fold,.about-cta,.fn-chev,.inv-chev,.ev-go{display:none!important}
   body{font-size:11pt;color:#000;background:#fff}
   .masthead{position:static;margin:0}
   .masthead-in{box-shadow:none;border-bottom:1px solid #000;border-radius:0}
@@ -1028,7 +1040,8 @@ body.cc-open .totop{display:none}
   .tabs{display:none}
   a{color:#000;text-decoration:none}
   .amp{background:#fff;color:#000;border:1px solid #000}
-  .amp-t,.amp-desc,.amp-contact .cl-t,.amp-contact li,.amp-contact a{color:#000}
+  .amp-t,.amp-desc,.amp .cl-t,.amp-list li,.amp-contact li,.amp-contact a{color:#000}
+  .amp-info{background:none;border-color:#999}
   .foot{background:#fff;color:#000;border-top:1px solid #000;border-radius:0}
   .foot a,.foot-name,.foot-h,.foot-bottom{color:#000}
   .foot-brand img{display:none}

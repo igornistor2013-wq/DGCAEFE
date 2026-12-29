@@ -545,19 +545,19 @@
       (docsOf('acord-ro').length ? '<ol class="steps" id="stepList"></ol><div class="more-row" id="stepMoreBox" hidden></div>' : '<p class="empty">Nu există documente publicate.</p>');
     renderSteps();
 
-    // cardul Platformei AMP: textul, butonul și informațiile centralizate de platformă (se editează în administrare, la „Cooperare”)
+    // cardul Platformei AMP: titlul, textul, informațiile centralizate de platformă, butonul și contactele (se editează în administrare, la „Cooperare”)
     var amp = $('#ampCard');
     if (amp && (co.ampTitle || co.ampText || co.ampUrl || (co.ampChips || []).length || (co.ampContacts || []).length)) {
       var url = safe(co.ampUrl);
       var chips = (co.ampChips || []).filter(Boolean);
+      // butonul este legătura care acoperă tot cardul; adresele de e-mail rămân deasupra ei (nu se pun legături în interiorul altei legături)
+      var act = (url ? '<a class="btn btn-line amp-btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + T('Deschide platforma AMP') + ' ' + ico('ext') + '</a>' : '') + contactList(co.ampContacts, 'amp-contact');
       amp.hidden = false;
-      // titlul este legătura care acoperă tot cardul; adresele de e-mail rămân deasupra ei (nu se pun legături în interiorul altei legături)
-      amp.innerHTML = '<span class="amp-logo"><img class="plat-logo" src="assets/img/amp-logo.png" alt="" width="61" height="60"></span>' +
-        '<div class="amp-main">' + (url ? '<a class="amp-t" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(co.ampTitle || url) + '</a>' : '<span class="amp-t">' + esc(co.ampTitle || '') + '</span>') +
-        (co.ampText ? '<span class="amp-desc">' + esc(co.ampText) + '</span>' : '') +
-        (chips.length ? '<span class="amp-chips" role="group" aria-label="Informațiile centralizate de platformă">' + chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</span>' : '') +
-        contactList(co.ampContacts, 'amp-contact') + '</div>' +
-        '<span class="amp-go" aria-hidden="true">' + ico('ext') + '</span>';
+      amp.classList.toggle('amp-solo', !chips.length); // fără lista de informații, textul ocupă toată lățimea
+      amp.innerHTML = '<div class="amp-head"><span class="amp-logo"><img class="plat-logo" src="assets/img/amp-logo.png" alt="" width="208" height="208"></span><h3 class="amp-t">' + esc(co.ampTitle || url) + '</h3></div>' +
+        (co.ampText ? '<p class="amp-desc">' + esc(co.ampText) + '</p>' : '') +
+        (chips.length ? '<div class="amp-info" role="group" aria-labelledby="h-amp-info"><p class="cl-t" id="h-amp-info">' + T('Informațiile centralizate de platformă') + '</p><ul class="amp-list">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (act ? '<div class="amp-act">' + act + '</div>' : '');
     } else if (amp) amp.hidden = true;
   }
 

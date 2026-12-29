@@ -84,15 +84,19 @@ test('„Asistență externă”: carduri pentru rapoartele anuale (ultimul evid
   const coop = sectionOf('cooperare-externa');
   assert.ok(coop.indexOf('id="reportGrid"') > 0 && coop.indexOf('id="reportGrid"') < coop.indexOf('id="ampCard"') && coop.indexOf('id="ampCard"') < coop.indexOf('id="acordBox"'));
   assert.match(coop, /<div class="amp" id="ampCard">/, 'cardul nu mai este o legătură: conține legături de e-mail, iar legăturile nu se pun una în alta');
-  assert.match(coop, /<a class="amp-t" href="https:\/\/amp\.gov\.md\/portal\/" target="_blank"/, 'titlul duce la platformă');
+  assert.match(coop, /<h3 class="amp-t">/, 'titlul cardului este un titlu de nivel 3, ca la Acordul cu România');
+  assert.match(coop, /<a class="btn btn-line amp-btn" href="https:\/\/amp\.gov\.md\/portal\/" target="_blank" rel="noopener">Deschide platforma AMP /, 'butonul spune ce face și duce la platformă');
+  assert.match(site, /class="btn btn-line amp-btn" href="' \+ esc\(url\)/);
+  assert.ok(coop.indexOf('class="amp-desc"') < coop.indexOf('class="amp-info"') && coop.indexOf('class="amp-info"') < coop.indexOf('class="amp-act"'), 'ordinea de pe telefon: textul, lista, butonul și contactele');
   assert.match(coop, /<div class="contact-list amp-contact">[\s\S]*mailto:dpi@gov\.md[\s\S]*mailto:igor\.nistor@gov\.md/, 'contactele platformei AMP');
-  assert.match(css, /\.amp-t::before\{content:"";position:absolute;inset:0;/, 'titlul acoperă tot cardul (cu ::before, nu ::after, ocupat de textul pentru cititoarele de ecran)');
+  assert.match(css, /\.amp-btn::before\{content:"";position:absolute;inset:0;/, 'butonul acoperă tot cardul (cu ::before, nu ::after, ocupat de textul pentru cititoarele de ecran)');
   assert.match(site, /contactList\(co\.ampContacts, 'amp-contact'\)/);
   assert.match(site, /contactList\(co\.acordContacts, 'ac-contact'\)/);
   assert.doesNotMatch(html, /id="years"|id="reportPanel"/);
   assert.match(site, /rep-card' \+ \(isNew \? ' is-new' : ''\)/);
   assert.match(css, /\.rep-grid\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,10\.5rem\)/);
-  assert.match(css, /\.amp\{position:relative;display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(css, /\.amp\{position:relative;display:grid;grid-template-columns:minmax\(0,1fr\);/, 'pe telefon, o singură coloană');
+  assert.match(css, /@media \(min-width:80rem\)\{\s*\.amp\{grid-template-columns:6rem minmax\(0,1fr\) 29\.5rem/, 'pe calculator: sigla, textul și panoul cu lista');
 });
 
 test('documente: listă cu pictograme, etichete și buton de descărcare; evenimente: rânduri cu pătrat de dată și săgeată pentru detalii', () => {
@@ -620,7 +624,7 @@ test('accesibilitate (audit axe): numele butoanelor de limbă conține textul vi
   assert.match(html, /aria-label="RO, Română">RO</);
   assert.match(html, /aria-label="RU, Русский">RU</);
   assert.match(html, /aria-label="EN, English">EN</);
-  assert.match(html, /class="amp-chips" role="group" aria-label=/);
-  assert.match(site, /class="amp-chips" role="group" aria-label=/);
+  assert.match(html, /class="amp-info" role="group" aria-labelledby="h-amp-info"><p class="cl-t" id="h-amp-info">/);
+  assert.match(site, /class="amp-info" role="group" aria-labelledby="h-amp-info"><p class="cl-t" id="h-amp-info">/);
   assert.match(css, /\.contact-list a\{[^}]*min-height:24px/);
 });
