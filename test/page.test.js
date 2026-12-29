@@ -461,6 +461,9 @@ test('partea de sus: card bleumarin cu prezentarea în stânga și fotografia ul
   // o știre deschisă din partea de sus sau din „Ultimele noutăți”: la închidere adresa revine sus (#top), nu la rubrica Noutăți
   assert.match(site, /newsBack = a\.closest\('#heroNews'\) \? '#top' : '#noutati'/);
   assert.match(site, /location\.search \+ newsBack\)/);
+  // după închiderea ferestrei (știre sau funcție), legăturile RO/RU/EN se actualizează, altfel schimbarea limbii o redeschide
+  assert.match(site, /location\.search \+ newsBack\);\s*syncLangLinks\(\);/);
+  assert.match(site, /location\.search \+ '#despre'\);\s*syncLangLinks\(\);/);
   assert.match(html, /<section class="intro" id="top"/);
   // stiluri: schimbare lină, dar fără animații pentru cine a cerut mișcare redusă; contrast ridicat și tipărire tratate
   assert.match(css, /\.hn-slide\{[^}]*opacity:0;[^}]*visibility:hidden/);

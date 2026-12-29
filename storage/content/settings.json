@@ -203,6 +203,12 @@
     "Să execute, în modul stabilit, acțiunile incluse în planurile de activitate, precum și sarcinile curente ale conducerii Cancelariei de Stat și ale Guvernului.",
     "Să exercite și alte funcții pentru îndeplinirea sarcinilor stabilite în conformitate cu legislația."
   ],
+  "projects": {
+    "title": "Proiecte investiționale",
+    "label": "Proiecte investiționale",
+    "url": "https://proiecte.pages.dev/",
+    "pano": true
+  },
   "growth": {
     "asOf": "2026-10-20",
     "intro": "Direcția coordonează proiectele investiționale din Planul de creștere economică pentru Republica Moldova (Growth Plan): asigură o abordare guvernamentală coerentă și o comunicare eficientă între autoritățile naționale, instituțiile financiare internaționale și Comisia Europeană.",
@@ -224,6 +230,42 @@
       "Valoarea finanțării",
       "Perioade de implementare",
       "Debursări efectuate"
+    ],
+    "ampContacts": [
+      {
+        "e": "dpi@gov.md"
+      },
+      {
+        "e": "igor.nistor@gov.md"
+      }
+    ],
+    "acordContacts": [
+      {
+        "e": "dpi@gov.md"
+      },
+      {
+        "e": "irina.coialnic@gov.md"
+      }
+    ],
+    "notices": [
+      {
+        "t": "Instruirea „Comunicarea proiectelor Interreg NEXT în practică”, 9–11 decembrie 2026",
+        "k": "Instruire · Interreg NEXT (TESIM)",
+        "d": "2026-12-07",
+        "u": "https://interregtesimnext.eu/events/goforcooperation-weeks-interreg-next-project-communication-in-practice/"
+      },
+      {
+        "t": "Consultarea părților interesate privind pregătirea Programului Interreg Bazinul Mării Negre 2028–2034",
+        "k": "Consultare · Bazinul Mării Negre",
+        "d": "2026-12-10",
+        "u": "https://blacksea-cbc.net/communication/news/news-2026/stakeholders-consultation-preparation-of-interreg-black-sea-basin-programme-2028-2034"
+      },
+      {
+        "t": "Consultarea publică privind proiectul Analizei teritoriale a Regiunii Dunării",
+        "k": "Consultare · Regiunea Dunării",
+        "d": "2027-01-15",
+        "u": "https://interreg-danube.eu/news/help-shape-the-future-of-the-danube-region"
+      }
     ]
   },
   "contact": {
@@ -248,6 +290,16 @@
     "mapLink": "https://www.google.com/maps/search/?api=1&query=Casa+Guvernului+Chi%C8%99in%C4%83u"
   },
   "footerNote": "Conținut preluat de pe gov.md, disponibil sub licența CC BY-SA 4.0.",
-  "seedRev": 8,
-  "updatedAt": "2026-10-23T19:34:45.375Z"
+  "tr": {
+    "ru": {
+      "heroLead": "Мы обеспечиваем выполнение Государственной канцелярией роли национального органа по координации внешней помощи: планирование, программирование, мониторинг и оценку помощи, включая предвступительную помощь Европейского союза, а также координацию инвестиционных проектов Плана роста.",
+      "aboutP1": "Генеральная дирекция — подразделение Государственной канцелярии, обеспечивающее выполнение ею роли национального органа по координации внешней помощи. Она отвечает за координацию процесса планирования, программирования, мониторинга реализации и оценки внешней помощи, включая предвступительную помощь Европейского союза и европейские фонды, а также за институциональную подготовку к управлению европейскими фондами."
+    },
+    "en": {
+      "heroLead": "We fulfil the State Chancellery's role as the national authority for the coordination of external assistance: planning, programming, monitoring and evaluating assistance, including European Union pre-accession assistance, as well as coordinating the Growth Plan investment projects.",
+      "aboutP1": "The General Directorate is the subdivision of the State Chancellery that fulfils its role as the national authority for the coordination of external assistance. It is responsible for coordinating the planning, programming, implementation monitoring and evaluation of external assistance, including European Union pre-accession assistance and European funds, as well as for institutional preparation for the management of European funds."
+    }
+  },
+  "seedRev": 13,
+  "updatedAt": "2026-12-29T08:10:30.807Z"
 }

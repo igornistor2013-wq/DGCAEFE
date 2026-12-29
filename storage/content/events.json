@@ -30,8 +30,8 @@
     "pub": "2026-10-01",
     "time": "",
     "place": "Sala MOLDOVA",
-    "title": "Ședința trilateral",
-    "summary": "Discuții despre proiectele investitionale",
+    "title": "Ședința trilaterală",
+    "summary": "Discuții despre proiectele investiționale",
     "details": [],
     "links": [
       {
@@ -40,6 +40,20 @@
       }
     ],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-21T19:43:03.450Z"
+    "updatedAt": "2026-12-29T08:17:20.655Z",
+    "tr": {
+      "ru": {
+        "title": "Трёхстороннее заседание",
+        "prog": "трёхсторонний формат",
+        "place": "Зал MOLDOVA",
+        "summary": "Обсуждение инвестиционных проектов"
+      },
+      "en": {
+        "title": "Trilateral meeting",
+        "prog": "trilateral",
+        "place": "MOLDOVA Room",
+        "summary": "Discussions on investment projects"
+      }
+    }
   }
 ]

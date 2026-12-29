@@ -1269,14 +1269,20 @@
       if (a) newsBack = a.closest('#heroNews') ? '#top' : '#noutati';
     }, true);
     newsDlg.addEventListener('close', function () {
-      if (location.hash.indexOf('#stire/') === 0) history.replaceState(null, '', location.pathname + location.search + newsBack);
+      if (location.hash.indexOf('#stire/') === 0) {
+        history.replaceState(null, '', location.pathname + location.search + newsBack);
+        syncLangLinks(); // replaceState nu declanșează „hashchange”: fără asta, RU/EN ar redeschide fereastra închisă
+      }
     });
     fnDlg = $('#fnDlg');
     fnDlg.addEventListener('click', function (e) {
       if (isBackdropClick(fnDlg, e) || e.target.closest('[data-close]')) fnDlg.close();
     });
     fnDlg.addEventListener('close', function () {
-      if (location.hash.indexOf('#functie/') === 0) history.replaceState(null, '', location.pathname + location.search + '#despre');
+      if (location.hash.indexOf('#functie/') === 0) {
+        history.replaceState(null, '', location.pathname + location.search + '#despre');
+        syncLangLinks(); // replaceState nu declanșează „hashchange”: fără asta, RU/EN ar redeschide fereastra închisă
+      }
     });
 
     // secțiuni care se deschid: funcții, drepturi și responsabilități, proiecte
