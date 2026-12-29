@@ -10,7 +10,15 @@
     "desc": "Program de cooperare transfrontalieră între regiunile de frontieră din România și Republica Moldova. Finanțează proiecte comune ale autorităților locale, instituțiilor și organizațiilor de pe ambele maluri ale Prutului.",
     "facts": [],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-19T10:15:40.006Z"
+    "updatedAt": "2026-10-19T10:15:40.006Z",
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "olesea.bordan@gov.md"
+      }
+    ]
   },
   {
     "id": "bsb",
@@ -23,7 +31,15 @@
     "desc": "Program de cooperare transnațională pentru statele din bazinul Mării Negre. Susține proiecte comune ale partenerilor din regiune în domenii de interes pentru întregul bazin.",
     "facts": [],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-19T10:15:40.006Z"
+    "updatedAt": "2026-10-19T10:15:40.006Z",
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "domnita.hanganu@gov.md"
+      }
+    ]
   },
   {
     "id": "drp",
@@ -36,7 +52,15 @@
     "desc": "Program transnațional care reunește 14 țări din bazinul Dunării. Finanțează proiecte de cooperare pentru o regiune mai inovatoare, mai verde, mai incluzivă și mai bine guvernată.",
     "facts": [],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-19T10:15:40.006Z"
+    "updatedAt": "2026-10-19T10:15:40.006Z",
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "iulia.mihalachi@gov.md"
+      }
+    ]
   },
   {
     "id": "ie",
@@ -54,7 +78,15 @@
       }
     ],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-19T10:15:40.006Z"
+    "updatedAt": "2026-10-19T10:15:40.006Z",
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "inga.stratila@gov.md"
+      }
+    ]
   },
   {
     "id": "urbact",
@@ -76,6 +108,38 @@
       }
     ],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-10-19T10:15:40.006Z"
+    "updatedAt": "2026-10-19T10:15:40.006Z",
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "natalia.pulbere@gov.md"
+      }
+    ]
+  },
+  {
+    "id": "espon",
+    "order": 6,
+    "level": "inter",
+    "strand": "Interreg VI-C",
+    "name": "ESPON 2030",
+    "short": "ESPON",
+    "site": "https://www.espon.eu/",
+    "desc": "Program european de cercetare aplicată și analiză teritorială. Produce date, indicatori, hărți și studii despre dezvoltarea teritorială, pe care autoritățile publice le pot folosi la fundamentarea politicilor.",
+    "facts": [],
+    "contacts": [
+      {
+        "e": "dfe@gov.md"
+      },
+      {
+        "e": "alina.ciobanu@gov.md"
+      },
+      {
+        "e": "alexandru.corceac@gov.md"
+      }
+    ],
+    "createdAt": "2026-12-03T08:00:00.000Z",
+    "updatedAt": "2026-12-03T08:00:00.000Z"
   }
 ]
