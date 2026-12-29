@@ -26,16 +26,21 @@
     "id": "ev-urbact-call",
     "prog": "trilateral",
     "start": "2026-10-08",
-    "end": "2026-10-08",
+    "end": "",
     "pub": "2026-10-01",
     "time": "",
     "place": "Sala MOLDOVA",
     "title": "Ședința trilaterală",
     "summary": "Discuții despre proiectele investiționale",
     "details": [],
-    "links": [],
+    "links": [
+      {
+        "t": "Cum vă implicați, pe urbact.eu",
+        "u": "https://urbact.eu/get-involved"
+      }
+    ],
     "createdAt": "2026-10-19T10:15:40.006Z",
-    "updatedAt": "2026-12-29T09:05:26.814Z",
+    "updatedAt": "2026-12-29T09:10:20.322Z",
     "tr": {
       "ru": {
         "title": "Трёхстороннее заседание",
